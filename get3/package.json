@@ -1,0 +1,12 @@
+{
+  "name": "get3-schaltvorgaenge",
+  "private": true,
+  "type": "module",
+  "description": "GET 3 Lernheft: Schaltvorgänge. Statische Seite, Tests mit node:test.",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1"
+  }
+}
