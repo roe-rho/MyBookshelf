@@ -564,12 +564,14 @@
     drag = {
       id: el.dataset.id, el, pointerId: e.pointerId, type: e.pointerType,
       sx: e.clientX, sy: e.clientY + window.scrollY, cx: e.clientX, cy: e.clientY,
-      started: false, lifted: e.pointerType !== 'touch', timer: null, target: null
+      started: false, lifted: true, held: false, timer: null, target: null
     };
     if (e.pointerType === 'touch') {
+      // Items take the touch directly (touch-action: none), so dragging starts on the first move.
+      // Holding still for a moment instead opens the options menu on release.
       drag.timer = setTimeout(() => {
-        if (!drag) return;
-        drag.lifted = true;
+        if (!drag || drag.started) return;
+        drag.held = true;
         el.classList.add('lifted');
         if (navigator.vibrate) navigator.vibrate(12);
       }, LONG_PRESS_MS);
@@ -578,8 +580,8 @@
     }
   });
 
-  // While an item is lifted on touch, stop the page from scrolling.
-  document.addEventListener('touchmove', (e) => { if (drag && drag.lifted) e.preventDefault(); }, { passive: false });
+  // While an item is being dragged on touch, stop the page from scrolling (older browsers ignore touch-action).
+  document.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
 
   window.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.pointerId) return;
@@ -587,7 +589,6 @@
     const dx = e.clientX - drag.sx, dy = e.clientY + window.scrollY - drag.sy;
     const dist = Math.hypot(dx, dy);
     if (!drag.started) {
-      if (!drag.lifted) { if (dist > 10) cancelGesture(); return; } // a swipe: let the page scroll
       if (dist < (drag.type === 'touch' ? 6 : 4)) return;
       startDrag();
     }
@@ -655,7 +656,7 @@
       suppressClick = true;
       setTimeout(() => { suppressClick = false; }, 400);
       if (g.target) moveTo(g.id, g.target.shelf, g.target.x);
-    } else if (g.type === 'touch' && g.lifted) {
+    } else if (g.type === 'touch' && g.held) {
       // long-press without moving: open the options menu
       suppressClick = true;
       setTimeout(() => { suppressClick = false; }, 400);
