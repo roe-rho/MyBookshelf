@@ -25,6 +25,7 @@
       { id: 'book-chemlab', type: 'book', title: 'ChemLab', url: 'https://roe-rho.github.io/chemlab/', color: '#c97f86', h: 21.5, pattern: 1, shelf: 1, x: 70 },
       { id: 'book-schaltung', type: 'book', title: 'Schaltungs\u00ADtechnik Laborheft', url: 'https://roe-rho.github.io/SchaltungsSim/', color: '#2f3e5c', h: 24, pattern: 2, shelf: 1, x: 78 },
       { id: 'decor-bonsai', type: 'decor', kind: 'bonsai', shelf: 2, x: 6 },
+      { id: 'decor-orchid', type: 'decor', kind: 'orchid', shelf: 2, x: 33 },
       { id: 'decor-candle', type: 'decor', kind: 'candle', shelf: 2, x: 33 },
       { id: 'frame-floral', type: 'frame', art: 'floral', src: null, ratio: 4 / 3, size: 'l', caption: 'Spring flowers', shelf: 2, x: 60 },
       { id: 'decor-snake', type: 'decor', kind: 'snake', shelf: 3, x: 8 },

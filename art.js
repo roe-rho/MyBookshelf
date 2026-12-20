@@ -311,11 +311,49 @@
     </svg>`;
   }
 
+  function orchid() {
+    // Phalaenopsis in a cream pot: broad leaves, two arching spikes of pale-lilac flowers
+    const flower = (x, y, s, rot) => `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">
+        <ellipse cx="0" cy="-9" rx="6" ry="8" fill="#cdb6e6"/>
+        <ellipse cx="-9" cy="-1" rx="5" ry="7.5" transform="rotate(-62 -9 -1)" fill="#cdb6e6"/>
+        <ellipse cx="9" cy="-1" rx="5" ry="7.5" transform="rotate(62 9 -1)" fill="#cdb6e6"/>
+        <ellipse cx="-7" cy="6" rx="8" ry="7" fill="#dccbef"/>
+        <ellipse cx="7" cy="6" rx="8" ry="7" fill="#dccbef"/>
+        <path d="M-4,4 q4,10 8,0 q-4,-3 -8,0z" fill="#9466b8"/>
+        <circle cx="0" cy="1" r="2.2" fill="#f4d58a"/>
+      </g>`;
+    const bud = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.25}" fill="#bfa3dc"/>`;
+    return `<svg viewBox="0 0 140 190" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <g fill="none" stroke="#6f7f4a" stroke-width="2.2" stroke-linecap="round">
+        <path d="M66,140 C62,95 60,55 78,30 C88,18 104,16 116,24"/>
+        <path d="M72,140 C76,105 70,78 48,62 C38,55 26,56 18,64"/>
+        <path d="M66,128 l-4,8 M30,20 v0"/>
+      </g>
+      <g stroke="#7a8a50" stroke-width="1.2" fill="none"><path d="M118,26 v6"/><path d="M16,66 v6"/></g>
+      ${bud(119, 35, 3.2)}${bud(14, 75, 3)}
+      ${flower(104, 26, 1.0, 10)}${flower(84, 36, 1.05, -8)}${flower(68, 60, 1.1, 6)}
+      ${flower(30, 62, 1.0, -12)}${flower(50, 72, 1.08, 8)}
+      <g>
+        <path d="M68,140 C40,138 18,128 8,116 C28,114 50,120 68,134z" fill="#3f6e3a"/>
+        <path d="M70,140 C98,140 122,130 132,118 C110,114 88,122 70,134z" fill="#4a7d42"/>
+        <path d="M68,138 C52,126 42,112 40,100 C56,106 66,120 72,134z" fill="#558a48"/>
+        <path d="M72,138 C86,128 96,116 100,104 C84,108 74,120 68,134z" fill="#3f6e3a"/>
+        <path d="M14,117 C34,120 52,126 66,134" stroke="#6fa05c" stroke-width="1.2" fill="none" opacity=".7"/>
+        <path d="M126,119 C108,122 88,128 72,134" stroke="#6fa05c" stroke-width="1.2" fill="none" opacity=".7"/>
+      </g>
+      <path d="M38,142 h64 l-6,40 q-1,7 -8,7 h-36 q-7,0 -8,-7z" fill="#f1e7d8"/>
+      <rect x="34" y="136" width="72" height="10" rx="4" fill="#e6d9c5"/>
+      <path d="M44,150 q26,8 52,0" stroke="#c9b7e0" stroke-width="2" fill="none"/>
+      <path d="M46,152 v26" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+    </svg>`;
+  }
+
   window.ShelfArt = {
     ivySVG,
     floralArt,
     decor: {
       bonsai: { label: 'Cherry blossom bonsai', w: 24, h: 25.2, svg: bonsai },
+      orchid: { label: 'Lilac orchid', w: 19, h: 25.5, svg: orchid },
       vase: { label: 'Flowers in a jar', w: 10, h: 18, svg: vase },
       snake: { label: 'Snake plant', w: 13, h: 24, svg: snake },
       candle: { label: 'Candle', w: 9, h: 10, svg: candle },
