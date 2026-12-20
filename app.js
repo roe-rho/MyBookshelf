@@ -85,12 +85,16 @@
 
   // ---------- State and persistence ----------
   let items = [];
+  let updatedAt = 0;          // time of the last change made by the user (ms); 0 = never changed
+  let onUserChange = () => {}; // set by the sync code
 
   function load() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
-        const v = validateLayout(JSON.parse(raw));
+        const parsed = JSON.parse(raw);
+        const v = validateLayout(parsed);
+        updatedAt = Number(parsed && parsed.updatedAt) || 0;
         resolveAll(v);
         return v;
       }
@@ -100,9 +104,13 @@
     return s;
   }
 
-  function save() {
+  // touch = true for changes the user made (these are uploaded); false for automatic fixes.
+  function save(touch) {
+    const stamp = touch ? Date.now() : updatedAt;
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ app: 'bookshelf', version: 1, items }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ app: 'bookshelf', version: 1, updatedAt: stamp, items }));
+      updatedAt = stamp;
+      if (touch) onUserChange();
       return true;
     } catch (e) {
       return false;
@@ -114,7 +122,7 @@
     const before = JSON.stringify(items);
     const result = mutator();
     if (result === false) { items = JSON.parse(before); return false; }
-    if (!save()) {
+    if (!save(true)) {
       items = JSON.parse(before);
       toast(failMsg || 'Browser storage is full. Remove a photo or use a smaller one.');
       render();
@@ -976,7 +984,7 @@
       resolveAll(next);
       const before = items;
       items = next;
-      if (!save()) { items = before; toast('That layout is too big for browser storage.'); return; }
+      if (!save(true)) { items = before; toast('That layout is too big for browser storage.'); return; }
       render();
       toast(`Imported ${next.length} items.`);
     } catch (err) {
@@ -988,7 +996,7 @@
     if (!window.confirm('Reset to the starter shelf? Your added books and photos will be removed. Export first if you want to keep them.')) return;
     items = starter();
     resolveAll(items);
-    save();
+    save(true);
     render();
     toast('Shelf reset.');
   }
@@ -1006,8 +1014,201 @@
     ], { x: r.right - 220, y: r.bottom + 6 }, moreBtn);
   });
 
+  // ---------- Online sync through GitHub ----------
+  // The shelf is stored as shelf/layout.json on the main branch of the repo (Pages serves gh-pages,
+  // so saving does not rebuild the site). Anyone can read it; writing needs the owner's key.
+  const SYNC = { owner: 'roe-rho', repo: 'MyBookshelf', branch: 'main', path: 'shelf/layout.json' };
+  const TOKEN_KEY = 'bookshelf.githubKey.v1';
+  const syncBtn = document.getElementById('syncBtn');
+  const syncLabel = document.getElementById('syncLabel');
+  let remoteSha = null;       // null = unknown, '' = file does not exist yet
+  let pushTimer = null, pushing = false, pushAgain = false, lastPull = 0, syncState = 'idle';
+
+  const apiUrl = (p) => `https://api.github.com/repos/${SYNC.owner}/${SYNC.repo}${p}`;
+  const fileUrl = () => apiUrl(`/contents/${SYNC.path}?ref=${SYNC.branch}`);
+  function getKey() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function ghHeaders(extra, key = getKey()) {
+    const h = Object.assign({ Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, extra);
+    if (key) h.Authorization = 'Bearer ' + key;
+    return h;
+  }
+  function b64encode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64decode(b64) {
+    const bin = atob(b64.replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function setSync(state, detail) {
+    syncState = state;
+    const labels = {
+      off: 'Not synced', saving: 'Saving…', synced: 'Saved online', readonly: 'Online (view only)',
+      error: 'Sync problem', offline: 'Offline', loading: 'Loading…'
+    };
+    syncLabel.textContent = labels[state] || '';
+    syncBtn.dataset.state = state;
+    syncBtn.setAttribute('aria-label', 'Online sync: ' + (labels[state] || ''));
+    syncBtn.title = detail || (state === 'readonly' ? 'Showing the online shelf. Connect this device to save changes online.' : labels[state]);
+  }
+
+  async function fetchRemote() {
+    const r = await fetch(fileUrl(), { headers: ghHeaders(), cache: 'no-store' });
+    if (r.status === 404) { remoteSha = ''; return null; }
+    if (!r.ok) throw new Error('GitHub answered ' + r.status);
+    const meta = await r.json();
+    remoteSha = meta.sha;
+    let text;
+    if (meta.encoding === 'base64' && meta.content) text = b64decode(meta.content);
+    else {
+      const raw = await fetch(fileUrl(), { headers: ghHeaders({ Accept: 'application/vnd.github.raw+json' }), cache: 'no-store' });
+      if (!raw.ok) throw new Error('GitHub answered ' + raw.status);
+      text = await raw.text();
+    }
+    const obj = JSON.parse(text);
+    return { items: validateLayout(obj), updatedAt: Number(obj.updatedAt) || 0 };
+  }
+
+  const busy = () => !!drag || dlg.open || !menu.hidden;
+
+  async function pull(force) {
+    if (!force && (busy() || Date.now() - lastPull < 30000)) return;
+    lastPull = Date.now();
+    const key = getKey();
+    if (!pushing) setSync('loading');
+    try {
+      const remote = await fetchRemote();
+      if (!remote) { // nothing online yet: the first connected device uploads its shelf
+        if (key) schedulePush(0); else setSync('off');
+        return;
+      }
+      if (remote.updatedAt > updatedAt && !busy()) {
+        items = remote.items;
+        resolveAll(items);
+        updatedAt = remote.updatedAt;
+        save(false);
+        render();
+      } else if (remote.updatedAt < updatedAt && key) {
+        schedulePush(0);
+        return;
+      }
+      if (!pushing) setSync(key ? 'synced' : 'readonly');
+    } catch (e) {
+      if (!pushing) setSync(navigator.onLine === false ? 'offline' : 'error', 'Could not load the online shelf: ' + e.message);
+    }
+  }
+
+  function schedulePush(delay = 1200) {
+    if (!getKey()) { setSync(syncState === 'readonly' ? 'readonly' : 'off'); return; }
+    clearTimeout(pushTimer);
+    setSync('saving');
+    pushTimer = setTimeout(push, delay);
+  }
+
+  async function push() {
+    const key = getKey();
+    if (!key) return;
+    if (pushing) { pushAgain = true; return; }
+    pushing = true;
+    setSync('saving');
+    try {
+      const body = JSON.stringify({ app: 'bookshelf', version: 1, updatedAt, items });
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (remoteSha === null) {
+          const r0 = await fetch(fileUrl(), { headers: ghHeaders(), cache: 'no-store' });
+          if (r0.status === 404) remoteSha = '';
+          else if (r0.ok) remoteSha = (await r0.json()).sha;
+          else throw new Error('GitHub answered ' + r0.status);
+        }
+        const payload = { message: 'Update shelf layout', content: b64encode(body), branch: SYNC.branch };
+        if (remoteSha) payload.sha = remoteSha;
+        const r = await fetch(apiUrl(`/contents/${SYNC.path}`), {
+          method: 'PUT', headers: ghHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(payload)
+        });
+        if (r.ok) { remoteSha = (await r.json()).content.sha; setSync('synced'); return; }
+        if (r.status === 409 || r.status === 422) { remoteSha = null; continue; } // file changed meanwhile: get its new version id
+        if (r.status === 401) throw new Error('the GitHub key was rejected. Connect again with a new key.');
+        if (r.status === 403 || r.status === 404) throw new Error('the GitHub key may not write to MyBookshelf. Give it "Contents: Read and write".');
+        throw new Error('GitHub answered ' + r.status);
+      }
+      throw new Error('the file kept changing. Try again.');
+    } catch (e) {
+      setSync(navigator.onLine === false ? 'offline' : 'error', 'Not saved online: ' + e.message);
+      toast('Not saved online: ' + e.message);
+    } finally {
+      pushing = false;
+      if (pushAgain) { pushAgain = false; push(); }
+    }
+  }
+
+  onUserChange = () => schedulePush();
+
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(false); });
+  window.addEventListener('online', () => { if (getKey() && syncState !== 'synced') schedulePush(0); else pull(true); });
+  // Last chance to upload if the tab closes during the short wait before saving.
+  window.addEventListener('pagehide', () => { if (pushTimer && !pushing && getKey()) { clearTimeout(pushTimer); push(); } });
+
+  // Connect dialog
+  const syncDialog = document.getElementById('syncDialog');
+  const syncForm = document.getElementById('syncForm');
+  const syncError = document.getElementById('syncError');
+  const syncKeyInput = document.getElementById('syncKey');
+  const syncDisconnect = document.getElementById('syncDisconnect');
+  function openSyncDialog() {
+    syncForm.reset();
+    syncError.textContent = '';
+    const connected = !!getKey();
+    document.getElementById('syncStatusText').textContent = connected
+      ? 'This device is connected. Every change is saved online automatically.'
+      : 'This device is not connected yet. It shows the online shelf, but changes stay on this device.';
+    syncDisconnect.hidden = !connected;
+    document.getElementById('syncSubmit').textContent = connected ? 'Replace key' : 'Connect';
+    syncDialog.showModal();
+    syncKeyInput.focus();
+  }
+  syncBtn.addEventListener('click', openSyncDialog);
+  document.getElementById('syncCancel').addEventListener('click', () => syncDialog.close());
+  syncDialog.addEventListener('close', () => syncBtn.focus());
+  syncDialog.addEventListener('click', (e) => { if (e.target === syncDialog) syncDialog.close(); });
+  syncDisconnect.addEventListener('click', () => {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* ignore */ }
+    syncDialog.close();
+    setSync('readonly');
+    toast('This device is disconnected. Changes now stay on this device.');
+  });
+  syncForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = syncKeyInput.value.trim();
+    syncError.textContent = '';
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(key)) { syncError.textContent = 'That does not look like a GitHub key. It starts with github_pat_.'; return; }
+    const submit = document.getElementById('syncSubmit');
+    submit.disabled = true;
+    try {
+      const r = await fetch(apiUrl(''), { headers: ghHeaders({}, key), cache: 'no-store' });
+      if (r.status === 401) throw new Error('GitHub rejected this key. Check that you copied all of it.');
+      if (!r.ok) throw new Error('This key cannot open roe-rho/MyBookshelf. Choose that repository when you create the key.');
+      try { localStorage.setItem(TOKEN_KEY, key); } catch (err) { throw new Error('This browser does not allow saving the key.'); }
+      syncDialog.close();
+      toast('Connected. This shelf now saves online.');
+      await pull(true);
+      if (syncState === 'synced' && remoteSha === '') schedulePush(0);
+    } catch (err) {
+      syncError.textContent = err.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  setSync(getKey() ? 'loading' : 'off');
+  pull(true);
+
   // Expose a tiny hook for automated checks.
-  window.__shelf = { get items() { return items; }, validateLayout, bookLayout, dims, STORE_KEY };
+  window.__shelf = { get items() { return items; }, validateLayout, bookLayout, dims, STORE_KEY, syncNow: () => pull(true) };
 
   render();
 })();

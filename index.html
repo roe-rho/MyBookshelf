@@ -18,6 +18,10 @@
     <h1>Study Shelf</h1>
   </div>
   <div class="actions">
+    <button type="button" id="syncBtn" class="btn sync" aria-haspopup="dialog" data-state="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 17.7 9.1 4.5 4.5 0 0 1 17.5 18H7Z"/></svg>
+      <span id="syncLabel">Not synced</span>
+    </button>
     <button type="button" id="addBtn" class="btn primary" aria-haspopup="dialog"><span class="plus" aria-hidden="true">+</span><span class="label">Add</span></button>
     <button type="button" id="moreBtn" class="btn icon" aria-label="More options" aria-haspopup="menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
@@ -112,6 +116,32 @@
       <figcaption id="viewerCaption"></figcaption>
     </figure>
     <div class="dialog-actions"><span class="spacer"></span><button class="btn primary" autofocus>Close</button></div>
+  </form>
+</dialog>
+
+<!-- Online sync -->
+<dialog id="syncDialog" aria-labelledby="syncTitle">
+  <form id="syncForm" method="dialog" novalidate>
+    <h2 id="syncTitle">Save online</h2>
+    <p class="sync-status" id="syncStatusText"></p>
+    <p class="sync-intro">Your shelf is saved to your GitHub repo <b>roe-rho/MyBookshelf</b>, so your laptop and phone show the same shelf. Connect each device once:</p>
+    <ol class="sync-steps">
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+      <li>Name it "Bookshelf". Under <b>Repository access</b> pick <b>Only select repositories → MyBookshelf</b>.</li>
+      <li>Under <b>Permissions → Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>. Generate it and copy it.</li>
+      <li>Paste it here.</li>
+    </ol>
+    <label class="field">GitHub key
+      <input type="password" id="syncKey" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    </label>
+    <p class="sync-note">The key stays on this device. The shelf file, photos included, is public like the website.</p>
+    <p class="form-error" id="syncError" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn danger" id="syncDisconnect" hidden>Disconnect</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="syncCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="syncSubmit">Connect</button>
+    </div>
   </form>
 </dialog>
 
