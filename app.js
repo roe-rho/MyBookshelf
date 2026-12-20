@@ -19,7 +19,7 @@
       { id: 'book-festigkeit', type: 'book', title: 'Festigkeits\u00ADlehre Lab', url: 'https://roe-rho.github.io/festigkeitslehre-lab/', color: '#3f6f73', h: 24.5, pattern: 0, shelf: 1, x: 54 },
       { id: 'book-clab', type: 'book', title: 'C-Lab (C programming)', url: 'https://roe-rho.github.io/c-lab-roe/', color: '#d9a53b', h: 23, pattern: 2, shelf: 1, x: 62 },
       { id: 'book-chemlab', type: 'book', title: 'ChemLab', url: 'https://roe-rho.github.io/chemlab/', color: '#c97f86', h: 21.5, pattern: 1, shelf: 1, x: 70 },
-      { id: 'book-schaltung', type: 'book', title: 'Schaltungs\u00ADtechnik Laborheft', url: 'https://roe-rho.github.io/schaltungstechnik-lab/', color: '#2f3e5c', h: 24, pattern: 2, shelf: 1, x: 78 },
+      { id: 'book-schaltung', type: 'book', title: 'Schaltungs\u00ADtechnik Laborheft', url: 'https://roe-rho.github.io/SchaltungsSim/', color: '#2f3e5c', h: 24, pattern: 2, shelf: 1, x: 78 },
       { id: 'decor-bonsai', type: 'decor', kind: 'bonsai', shelf: 2, x: 6 },
       { id: 'decor-candle', type: 'decor', kind: 'candle', shelf: 2, x: 33 },
       { id: 'frame-floral', type: 'frame', art: 'floral', src: null, ratio: 4 / 3, size: 'l', caption: 'Spring flowers', shelf: 2, x: 60 },
@@ -237,6 +237,15 @@
 
   items = load();
   addNewStarterItems();
+  fixMovedLinks();
+
+  // Starter links that changed address after release; only rewritten if the user kept the old one.
+  function fixMovedLinks() {
+    const moved = { 'https://roe-rho.github.io/schaltungstechnik-lab/': 'https://roe-rho.github.io/SchaltungsSim/' };
+    let changed = false;
+    items.forEach((it) => { if (it.type === 'book' && moved[it.url]) { it.url = moved[it.url]; changed = true; } });
+    if (changed) save();
+  }
 
   // Books added to the starter list later also appear for people who already have a saved layout,
   // unless they were seen before (so a deleted book stays deleted).
