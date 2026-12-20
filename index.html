@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Shelf</title>
+<meta name="description" content="A cosy bookshelf that opens my study simulations.">
+<meta name="theme-color" content="#f5ede3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='6' width='6' height='22' rx='1' fill='%233f6f73'/%3E%3Crect x='12' y='4' width='6' height='24' rx='1' fill='%23d9a53b'/%3E%3Crect x='19' y='8' width='7' height='20' rx='1' transform='rotate(8 22 18)' fill='%23c97f86'/%3E%3Crect x='2' y='28' width='28' height='3' rx='1' fill='%235b3a24'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Study Shelf</h1>
+    <p class="tagline">Pick a book to open a simulation</p>
+  </div>
+  <div class="actions">
+    <button type="button" id="addBtn" class="btn primary" aria-haspopup="dialog"><span class="plus" aria-hidden="true">+</span><span class="label">Add</span></button>
+    <button type="button" id="moreBtn" class="btn icon" aria-label="More options" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="scene" id="scene">
+    <div class="stage" id="stage" role="region" aria-label="Bookshelf">
+      <div class="alcove" aria-hidden="true"></div>
+      <div id="boards" aria-hidden="true"></div>
+      <div id="shelves"></div>
+      <div class="ivy" id="ivy" aria-hidden="true"></div>
+    </div>
+  </div>
+  <p class="hint">
+    <span class="hint-pointer">Drag anything to rearrange. Right-click or long-press for edit and delete.</span>
+    <span class="hint-keys">Keyboard: <kbd>Alt</kbd> + arrows moves, <kbd>Shift</kbd>+<kbd>F10</kbd> opens options, <kbd>Delete</kbd> removes.</span>
+  </p>
+</main>
+
+<!-- Context / overflow menu (shared) -->
+<div id="menu" class="menu" role="menu" hidden></div>
+
+<!-- Add / edit dialog -->
+<dialog id="itemDialog" aria-labelledby="itemDialogTitle">
+  <form id="itemForm" method="dialog" novalidate>
+    <h2 id="itemDialogTitle">Add to the shelf</h2>
+
+    <fieldset class="kind-picker" id="kindPicker">
+      <legend class="sr-only">What do you want to add?</legend>
+      <label><input type="radio" name="kind" value="book" checked><span>Book</span></label>
+      <label><input type="radio" name="kind" value="frame"><span>Photo frame</span></label>
+      <label><input type="radio" name="kind" value="decor"><span>Decoration</span></label>
+    </fieldset>
+
+    <div class="panel" data-panel="book">
+      <label class="field">Title
+        <input type="text" name="title" maxlength="80" autocomplete="off" placeholder="e.g. Thermodynamics Lab">
+      </label>
+      <label class="field">Link
+        <input type="url" name="url" inputmode="url" autocomplete="url" placeholder="https://roe-rho.github.io/...">
+      </label>
+      <div class="field">
+        <span id="colorLabel">Colour</span>
+        <div class="swatches" id="swatches" role="group" aria-labelledby="colorLabel"></div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="frame" hidden>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-describedby="dropHelp">
+        <img id="photoPreview" alt="" hidden>
+        <span class="dz-text" id="dropHelp">Drop a photo here, or <u>choose one</u></span>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+      <label class="field">Caption <span class="opt">(optional, also used as alt text)</span>
+        <input type="text" name="caption" maxlength="120" autocomplete="off">
+      </label>
+      <label class="field">Size
+        <select name="size">
+          <option value="s">Small</option>
+          <option value="m" selected>Medium</option>
+          <option value="l">Large</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="panel" data-panel="decor" hidden>
+      <fieldset class="decor-grid" id="decorGrid">
+        <legend class="sr-only">Decoration</legend>
+      </fieldset>
+    </div>
+
+    <label class="field">Shelf
+      <select name="shelf" id="shelfSelect"></select>
+    </label>
+
+    <p class="form-error" id="formError" role="alert"></p>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn danger" id="deleteInDialog" hidden>Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="cancelBtn">Cancel</button>
+      <button type="submit" class="btn primary" id="submitBtn">Add to shelf</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Photo viewer -->
+<dialog id="viewer" class="viewer" aria-label="Photo">
+  <form method="dialog">
+    <figure>
+      <img id="viewerImg" alt="">
+      <div id="viewerArt"></div>
+      <figcaption id="viewerCaption"></figcaption>
+    </figure>
+    <div class="dialog-actions"><span class="spacer"></span><button class="btn primary" autofocus>Close</button></div>
+  </form>
+</dialog>
+
+<input type="file" id="importInput" accept=".json,application/json" hidden>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="toastAction" class="btn small" hidden></button></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
