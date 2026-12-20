@@ -953,7 +953,7 @@
   window.addEventListener('drop', async (e) => {
     if (!e.dataTransfer || !e.dataTransfer.files.length) return;
     e.preventDefault();
-    if (dlg.open) return;
+    if (dlg.open || document.getElementById('addBtn').hidden) return;
     const file = [...e.dataTransfer.files].find((f) => f.type.startsWith('image/'));
     if (!file) { toast('Only image files can go in a frame.'); return; }
     try { openItemDialog(null, { kind: 'frame', photo: await shrinkImage(file) }); }
@@ -1054,6 +1054,8 @@
     syncLabel.textContent = labels[state] || '';
     syncBtn.dataset.state = state;
     syncBtn.setAttribute('aria-label', 'Online sync: ' + (labels[state] || ''));
+    // Only a device connected with the owner's key may add things; visitors can still rearrange for fun.
+    document.getElementById('addBtn').hidden = !getKey();
     syncBtn.title = detail || (state === 'readonly' ? 'Showing the online shelf. Turn on sync to save changes from this device.'
       : state === 'off' ? 'Changes are saved on this device only. Turn on sync to see them on your other devices.' : labels[state]);
   }
@@ -1088,7 +1090,8 @@
         if (key) schedulePush(0); else setSync('off');
         return;
       }
-      if (remote.updatedAt > updatedAt && !busy()) {
+      // Visitors always get the owner's online shelf back; their own moves are only temporary.
+      if ((remote.updatedAt > updatedAt || !key) && !busy()) {
         items = remote.items;
         resolveAll(items);
         updatedAt = remote.updatedAt;
@@ -1153,7 +1156,7 @@
     // Not connected: say so once per visit, so a change is not mistaken for being online.
     if (!nudged) {
       nudged = true;
-      toast('Saved on this device only.', 'Turn on sync', openSyncDialog);
+      toast('Only you see this change. Reload to get the real shelf back.', 'Turn on sync', openSyncDialog);
     }
   };
 
