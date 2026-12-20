@@ -1048,13 +1048,14 @@
   function setSync(state, detail) {
     syncState = state;
     const labels = {
-      off: 'Not synced', saving: 'Saving…', synced: 'Saved online', readonly: 'Online (view only)',
+      off: 'Turn on sync', saving: 'Saving…', synced: 'Saved online', readonly: 'Turn on sync',
       error: 'Sync problem', offline: 'Offline', loading: 'Loading…'
     };
     syncLabel.textContent = labels[state] || '';
     syncBtn.dataset.state = state;
     syncBtn.setAttribute('aria-label', 'Online sync: ' + (labels[state] || ''));
-    syncBtn.title = detail || (state === 'readonly' ? 'Showing the online shelf. Connect this device to save changes online.' : labels[state]);
+    syncBtn.title = detail || (state === 'readonly' ? 'Showing the online shelf. Turn on sync to save changes from this device.'
+      : state === 'off' ? 'Changes are saved on this device only. Turn on sync to see them on your other devices.' : labels[state]);
   }
 
   async function fetchRemote() {
@@ -1146,7 +1147,15 @@
     }
   }
 
-  onUserChange = () => schedulePush();
+  let nudged = false;
+  onUserChange = () => {
+    if (getKey()) { schedulePush(); return; }
+    // Not connected: say so once per visit, so a change is not mistaken for being online.
+    if (!nudged) {
+      nudged = true;
+      toast('Saved on this device only.', 'Turn on sync', openSyncDialog);
+    }
+  };
 
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(false); });
   window.addEventListener('online', () => { if (getKey() && syncState !== 'synced') schedulePush(0); else pull(true); });

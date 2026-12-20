@@ -75,7 +75,11 @@ body {
 .btn.sync[data-state="synced"] svg { fill: #cfe5d3; }
 .btn.sync[data-state="saving"] svg, .btn.sync[data-state="loading"] svg { animation: pulse 1s ease-in-out infinite; }
 .btn.sync[data-state="error"] { color: #9b2f2a; border-color: #e7c3bd; }
-.btn.sync[data-state="off"] { color: #8a6a55; }
+.btn.sync[data-state="off"], .btn.sync[data-state="readonly"] { color: var(--accent); border-color: #d9b7a6; position: relative; }
+.btn.sync[data-state="off"]::after, .btn.sync[data-state="readonly"]::after {
+  content: ""; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%;
+  background: #d0603f; box-shadow: 0 0 0 2px var(--paper);
+}
 @keyframes pulse { 50% { opacity: .35; } }
 .sync-status { margin: 0 0 10px; font-weight: 600; }
 .sync-intro, .sync-note { margin: 0 0 10px; font-size: .9rem; color: var(--ink-soft); line-height: 1.45; }
