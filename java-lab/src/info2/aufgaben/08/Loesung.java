@@ -55,6 +55,7 @@ class Main {
     public static void main(String[] args) {
         Backware[] korb = {new Backware("Brezel", 80), new Torte("Nuss", 300, 12), new Hochzeitstorte("Rose", 400, 10, 3)};
         for (Backware b : korb) System.out.println(b.info() + ": " + b.preis());
+        // in drei Zeilen: Brezel: 80 / Nuss, 12 Stk.: 3600 / Rose, 10 Stk., 3 Etagen: 17000
         System.out.println(Kasse.summe(korb)); // 20680
     }
 }

@@ -1,6 +1,6 @@
 class Backofen {
 
-    // Mittelwert aller gueltigen Messwerte (>= 0). Gibt es keine, ist das Ergebnis 0.0.
+    // Mittelwert aller gueltigen Messwerte (>= 0). Gibt es keine, ist das Ergebnis 0.0. Bei null auch.
     static double mittelwert(int[] t) {
         int summe = 0;
         int n = 0;

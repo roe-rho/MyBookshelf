@@ -3,12 +3,12 @@ export default {
   text: {
     de: `<p>In einer Bäckerei liegen sehr verschiedene Dinge. Zwei Interfaces beschreiben, was sie <b>können</b>:</p>
 <ul><li><code>Verkaeuflich</code> mit <code>int preis()</code> in Cent</li><li><code>Verderblich</code> mit <code>boolean istFrisch(int tag)</code></li></ul>
-<p>Schreiben Sie die Klassen <code>Brot(preis, gebackenAm)</code> (beides; frisch vom Backtag bis einschließlich 2 Tage danach), <code>Kerze(preis)</code> (nur verkäuflich) und <code>Teigprobe(haltbarBis)</code> (nur verderblich, bis einschließlich <code>haltbarBis</code>).</p>
+<p>Schreiben Sie die Klassen <code>Brot(preis, gebackenAm)</code> (beides; frisch vom Backtag bis einschließlich 2 Tage danach), <code>Kerze(preis)</code> (nur verkäuflich) und <code>Teigprobe(haltbarBis)</code> (nur verderblich, bis einschließlich <code>haltbarBis</code>). Die nötigen Attribute legen Sie selbst an.</p>
 <ul><li><code>Theke.wert(ware, tag)</code>: Summe der Preise. Verderbliche Ware zählt nur, wenn sie frisch ist.</li><li><code>Theke.entsorge(alles, tag)</code>: entfernt alles Verderbliche, das nicht mehr frisch ist, und liefert die Anzahl. In der Liste können beliebige Objekte liegen.</li></ul>
 <p><code>Theke</code> darf nur die Interfaces kennen, nicht <code>Brot</code>, <code>Kerze</code> oder <code>Teigprobe</code>.</p>`,
     en: `<p>Very different things lie in a bakery. Two interfaces describe what they <b>can do</b>:</p>
 <ul><li><code>Verkaeuflich</code> (sellable) with <code>int preis()</code> in cents</li><li><code>Verderblich</code> (perishable) with <code>boolean istFrisch(int tag)</code></li></ul>
-<p>Write the classes <code>Brot(preis, gebackenAm)</code> (both; fresh from the baking day up to and including 2 days later), <code>Kerze(preis)</code> (only sellable) and <code>Teigprobe(haltbarBis)</code> (only perishable, up to and including <code>haltbarBis</code>).</p>
+<p>Write the classes <code>Brot(preis, gebackenAm)</code> (both; fresh from the baking day up to and including 2 days later), <code>Kerze(preis)</code> (only sellable) and <code>Teigprobe(haltbarBis)</code> (only perishable, up to and including <code>haltbarBis</code>). Add the attributes you need yourself.</p>
 <ul><li><code>Theke.wert(ware, tag)</code>: sum of the prices. Perishable goods only count if they are fresh.</li><li><code>Theke.entsorge(alles, tag)</code>: removes everything perishable that is no longer fresh and returns the count. The list can hold any objects.</li></ul>
 <p><code>Theke</code> may only know the interfaces, not <code>Brot</code>, <code>Kerze</code> or <code>Teigprobe</code>.</p>` },
   verbote: [{ muster: '\\b(Brot|Kerze|Teigprobe)\\b', in: ['wert', 'entsorge'], de: 'Theke kennt nur die Interfaces.', en: 'Theke only knows the interfaces.' }],

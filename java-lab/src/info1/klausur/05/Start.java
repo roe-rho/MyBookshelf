@@ -2,17 +2,21 @@ class Baeckerei {
 
     /** "Name;Menge;PreisInCent" -> {menge, preis}, bei ungueltiger Zeile null. */
     static int[] lies(String zeile) {
+        // Dein Code
         return null;
     }
 
     static long umsatz(String[] zeilen) {
+        // Dein Code
         return -1;
     }
 
     static void sortiere(String[] namen, int[] mengen) {
+        // Dein Code
     }
 
     static String bestseller(String[] zeilen) {
+        // Dein Code
         return "";
     }
 

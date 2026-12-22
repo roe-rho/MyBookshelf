@@ -3,10 +3,10 @@ export default {
   text: {
     de: `<p>Die Quersumme merkt nicht, wenn Ziffern vertauscht sind. Die Orchideengärtnerei will es genauer wissen.</p>
 <p>Schreiben Sie <code>static String vergleiche(int bestellt, int geliefert)</code>:</p>
-<ul><li><code>"gleich"</code>: Die Nummern stimmen überein.</li><li><code>"Zahlendreher"</code>: Beide bestehen aus genau <b>denselben Ziffern</b>, gleich oft, in anderer Reihenfolge.</li><li><code>"falsch"</code>: alles andere, auch wenn eine der Nummern negativ ist.</li></ul><p>Rechnen Sie mit <code>%</code> und <code>/</code>. Strings zum Zerlegen der Zahl sind nicht erlaubt.</p>`,
+<ul><li><code>"gleich"</code>: Die Nummern stimmen überein und sind nicht negativ.</li><li><code>"Zahlendreher"</code>: Beide bestehen aus genau <b>denselben Ziffern</b>, gleich oft, in anderer Reihenfolge.</li><li><code>"falsch"</code>: alles andere, auch wenn eine oder beide Nummern negativ sind.</li></ul><p>Rechnen Sie mit <code>%</code> und <code>/</code>. Strings zum Zerlegen der Zahl sind nicht erlaubt.</p>`,
     en: `<p>A digit sum does not notice swapped digits. The orchid nursery wants to know more.</p>
 <p>Write <code>static String vergleiche(int bestellt, int geliefert)</code>:</p>
-<ul><li><code>"gleich"</code>: the numbers are identical.</li><li><code>"Zahlendreher"</code>: both consist of exactly <b>the same digits</b>, equally often, in a different order.</li><li><code>"falsch"</code>: everything else, also if one of the numbers is negative.</li></ul><p>Calculate with <code>%</code> and <code>/</code>. Strings for taking the number apart are not allowed.</p>` },
+<ul><li><code>"gleich"</code>: the numbers are identical and not negative.</li><li><code>"Zahlendreher"</code>: both consist of exactly <b>the same digits</b>, equally often, in a different order.</li><li><code>"falsch"</code>: everything else, also if one or both numbers are negative.</li></ul><p>Calculate with <code>%</code> and <code>/</code>. Strings for taking the number apart are not allowed.</p>` },
   verbote: [{ muster: '\\b(valueOf|toString|charAt|toCharArray|split)\\b', de: 'Die Zahl nicht als String zerlegen.', en: 'Do not take the number apart as a string.' }],
   hinweise: [
     { de: 'Gleiche Quersumme genügt nicht: 13 und 22. Sie müssen wissen, <b>wie oft</b> jede Ziffer vorkommt.', en: 'An equal digit sum is not enough: 13 and 22. You need to know <b>how often</b> each digit occurs.' },

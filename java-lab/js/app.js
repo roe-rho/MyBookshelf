@@ -67,7 +67,7 @@ let clockT = 0; const exam = () => item && S.exam[item.id], live = () => { const
 const left = () => Math.ceil((exam().start + item.minuten * 60000 - Date.now()) / 1000), mmss = (s) => { s = Math.max(0, s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function renderTask(d) {
   const isEx = kind() === 'klausur', on = live(), hints = S.hints[item.id] || 0, checked = !!S.checked[item.id];
-  d.innerHTML = `<h1>${item.nr}. ${esc(L(item.titel))}</h1><p class="src">${esc(L(item.thema))}${item.schwer ? ` · ${t('Schwierigkeit', 'Difficulty')} ${item.schwer} / 3` : ''}</p>${isEx ? '<div class="exam" id="exam"></div>' : ''}${html(L(item.text))}` +
+  d.innerHTML = `<h1>${item.nr}. ${esc(L(item.titel))}</h1><p class="src">${esc(L(item.thema))}${item.schwer ? ` · ${t('Schwierigkeit', 'Difficulty')} ${item.schwer} / 3` : ''}</p>${isEx ? '<div class="exam" id="exam"></div>' : ''}${html(L(item.text))}${wordKey()}` +
     (item.verbote?.length ? `<h2>${t('Regeln', 'Rules')}</h2><ul>${item.verbote.map((v) => `<li>${L(v)}</li>`).join('')}</ul>` : '') + (item.art === 'trace' ? '<div id="trace"></div>' : '') + (item.art === 'fehler' ? '<div id="snips"></div>' : '') +
     `<h2>${t('Hinweise', 'Hints')}</h2>${item.hinweise.map((h, i) => { const lock = on || i > hints; return `<details class="acc ${lock ? 'lock' : ''}" data-k="h${i}" data-h="${i}"><summary>${t('Hinweis', 'Hint')} ${i + 1}${lock ? ` (${on ? t('nach der Abgabe', 'after submission') : t(`erst Hinweis ${i} öffnen`, `open hint ${i} first`)})` : ''}</summary>${lock ? '' : `<div>${html(L(h))}</div>`}</details>`; }).join('')}` +
     (item.loesung ? `<h2>${t('Musterlösung', 'Model solution')}</h2><details class="acc ${on ? 'lock' : ''}" data-k="sol"><summary>${t('Lösung mit Erklärung', 'Solution with explanation')}${on ? ` (${t('nach der Abgabe', 'after submission')})` : ''}</summary>${on ? '' : `<div><div class="code"><pre id="sol">${numbered(item.loesung)}</pre></div><p>${t('Zeilennummer anklicken, um die Stelle zu markieren.', 'Click a line number to highlight the place.')}</p><div class="ex">${item.erkl.map((x) => `<button type="button" aria-pressed="false" data-z="${x.zeile.join(',')}">${x.zeile.length > 1 ? t('Zeilen', 'Lines') : t('Zeile', 'Line')} ${x.zeile.join(', ')}</button><p>${L(x)}</p>`).join('')}</div><h2>${t('Komplexität', 'Complexity')}</h2><p>${L(item.komplex)}</p><h2>${t('Typische Fallen', 'Common pitfalls')}</h2><ul>${item.fallen.map((f) => `<li>${L(f)}</li>`).join('')}</ul></div>`}</details>` : '');
@@ -95,6 +95,13 @@ const codeLine = (src, n) => src.split('\n').findIndex((l) => new RegExp(`// Zei
 function showLine(n) {
   if (!n) return; ed.goto(n, 1); const v = ed.value.split('\n'), s = v.slice(0, n - 1).reduce((a, l) => a + l.length + 1, 0), k = v[n - 1]; ed.el.setSelectionRange(s + k.search(/\S/), s + k.length);
 }
+/** German comments in the starter code, explained for the English view. Only those that really occur. */
+const WORDS = [['Dein Code', 'your code'], ['erwartet', 'expected output'], ['in drei Zeilen', 'on three lines'], ['das Bild aus der Aufgabe', 'the picture from the task'], ['zuerst die Meldungen', 'first the messages'], ['rekursiv', 'recursive'], ['ohne Schleife', 'without a loop'], ['Reicht das?', 'is that enough?'], ['Und das?', 'and that?'], ['Welche Attribute?', 'which attributes?'], ['Hier fehlt equals', 'equals is missing here'], ['Mit new Scanner(System.in) lesen Sie stattdessen aus dem Reiter "Eingabe"', 'with new Scanner(System.in) you read from the “Input” tab instead']];
+const wordKey = () => {
+  if (S.lang !== 'en' || !item.start || item.art === 'trace') return '';
+  const c = (item.start.match(/\/\/.*$/gm) || []).join('\n'), w = WORDS.filter(([de]) => c.includes(de));
+  return w.length ? `<p class="note">Comments in the code: ${w.map(([de, en]) => `<code>${de}</code> = ${en}`).join(', ')}.</p>` : '';
+};
 const allRight = () => item.art === 'trace' ? item.zeilen.every((z, i) => sameAnswer(answers()[i], z.antwort)) : item.art === 'fehler' ? item.schnipsel.every((s, i) => answers()[i] === s.art) : true;
 function doneCheck() { const code = item.art === 'trace' || last.tests && last.tests.pass, ans = item.art === 'code' || S.checked[item.id]; if (code && ans && allRight() && !S.done[item.id]) { S.done[item.id] = true; persist(); renderSide(); } }
 function renderExam() {

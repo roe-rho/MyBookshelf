@@ -25,6 +25,6 @@ class Kuchenvitrine {
         int[] preise = {250, 400, 180, 320};
         int[] s = sortiere(preise);
         for (int p : preise) System.out.print(p + " ");      // 400 320 250 180
-        System.out.println("| " + s[0] + " " + s[1]);         // 3 Durchgaenge, 3 Tausche
+        System.out.println("| " + s[0] + " " + s[1]);         // | 3 3   (3 Durchgaenge, 3 Tausche)
     }
 }

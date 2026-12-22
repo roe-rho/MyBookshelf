@@ -6,6 +6,6 @@ class Etagentorte {
     }
 
     public static void main(String[] args) {
-        System.out.println(torte(3));
+        System.out.println(torte(2)); // erwartet: das Bild aus der Aufgabe
     }
 }

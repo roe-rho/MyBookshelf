@@ -31,6 +31,6 @@ class Main {
     public static void main(String[] args) {
         int[] woche = {18, 20, 25, 30, 22, 9, 15};
         Pflanze[] regal = {new Orchidee(), new Kaktus(), new Farn()};
-        for (Pflanze p : regal) System.out.println(p.bedarf(woche)); // 240, 30, 418
+        for (Pflanze p : regal) System.out.println(p.bedarf(woche)); // in drei Zeilen: 240, 30, 418
     }
 }

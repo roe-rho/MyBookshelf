@@ -73,6 +73,7 @@ class Main {
         h.liefere(new StueckWare("Birne", 60), 5);
         h.liefere(new MengenWare("Ei", 30), 30);
         String[] zettel = {"Birne 3", "Kiwi 1", "Birne 4", "Ei 10"};
+        // erwartet zuerst die Meldungen: Unbekannt: Kiwi / Birne: 2 fehlen
         System.out.println(h.tagesumsatz(zettel)); // erwartet: 450
         System.out.println(h.bestand("Birne")); // erwartet: 2
     }
