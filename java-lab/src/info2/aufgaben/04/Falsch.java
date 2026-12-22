@@ -1,0 +1,1 @@
+class Messreihe { private int[] w; Messreihe(int[] w) { this.w = w; } int[] getWerte() { return w; } boolean korrigiere(int i, int v) { if (i > w.length || v < 0 || v > 300) return false; w[i] = v; return true; } int getMax() { int m = 0; for (int x : w) if (x > m) m = x; return m; } }

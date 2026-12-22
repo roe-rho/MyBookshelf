@@ -1,0 +1,2 @@
+abstract class Pflanze { static final int MAX = 1000; abstract int mlProTag(int g); int bedarf(int[] g) { int s = 0; for (int i = 1; i < g.length; i++) s += mlProTag(g[i]); return s; } }
+class Orchidee extends Pflanze { int mlProTag(int g) { return g > 25 ? 45 : 30; } } class Kaktus extends Pflanze { int mlProTag(int g) { return g <= 10 ? 0 : 5; } } class Farn extends Pflanze { int mlProTag(int g) { return 50 + 4 * (g - 20); } }

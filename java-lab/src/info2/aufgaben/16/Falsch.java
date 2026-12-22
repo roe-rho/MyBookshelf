@@ -1,0 +1,2 @@
+class Verlauf<T> { private class Knoten { T w; Knoten a, b; Knoten(T w) { this.w = w; } } private Knoten j; private int n;
+ void oeffne(T w) { Knoten k = new Knoten(w); if (j != null) { k.a = j; k.b = j.b; j.b = k; } j = k; n++; } T zurueck() { if (j == null) return null; if (j.a != null) j = j.a; return j.w; } T vor() { if (j == null) return null; if (j.b != null) j = j.b; return j.w; } T aktuell() { return j == null ? null : j.w; } int anzahl() { return n; } }

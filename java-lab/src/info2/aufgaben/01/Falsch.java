@@ -1,0 +1,2 @@
+class Giesskanne { private int groesse, inhalt; Giesskanne() { groesse = 5000; } Giesskanne(int g) { groesse = g; } Giesskanne(int g, int i) { groesse = g; inhalt = i; }
+ int fuelle(int ml) { inhalt += ml; if (inhalt > groesse) { int z = inhalt - groesse; inhalt = groesse; return z; } return 0; } int giesse(int ml) { inhalt -= ml; return ml; } int getGroesse() { return groesse; } int getInhalt() { return inhalt; } }

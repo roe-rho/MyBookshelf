@@ -1,0 +1,2 @@
+class Ofen { private int t; Ofen(int t) { setTemperatur(t); } int getTemperatur() { return t; } void setTemperatur(int g) { t = Math.max(0, Math.min(300, g)); } }
+class Dampfofen extends Ofen { private int wasser; Dampfofen(int t, int w) { super(t); wasser = w; } int getWasser() { return wasser; } void setWasser(int ml) { wasser = ml; } @Override void setTemperatur(int g) { super.setTemperatur(Math.min(wasser > 0 ? 230 : 100, g)); } }
