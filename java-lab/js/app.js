@@ -78,7 +78,8 @@ function renderTask(d) {
 }
 const answers = () => S.answers[item.id] ||= [];
 function renderTrace(el, shown, on) {
-  const a = answers(); el.innerHTML = `<form class="tr">${item.zeilen.map((z, i) => { const ok = sameAnswer(a[i], z.antwort); return `<label for="tr${i}">${t('Zeile', 'Line')} ${i + 1}</label><input id="tr${i}" data-i="${i}" autocomplete="off" spellcheck="false" autocapitalize="off" class="${shown ? ok ? 'ok' : 'no' : ''}">${shown ? `<div class="fb">${ok ? `<b class="good">${t('Richtig.', 'Correct.')}</b>` : `<b class="badt">${t('Falsch.', 'Wrong.')}</b> <code>${esc(z.antwort)}</code>`} ${L(z)}</div>` : ''}`; }).join('')}${on ? '' : `<span></span><div class="row"><button class="btn pri">${t('Prüfen', 'Check')}</button>${shown ? `<button type="button" class="btn" id="again">${t('Neu versuchen', 'Try again')}</button>` : ''}</div>`}</form>`; wireAnswers(el);
+  const a = answers(); el.innerHTML = `<form class="tr">${item.zeilen.map((z, i) => { const ok = sameAnswer(a[i], z.antwort); return `<div class="tl"><label for="tr${i}">${t('Zeile', 'Line')} ${i + 1}</label><button type="button" class="lnk" data-go="${i + 1}" aria-label="${t(`Zeile ${i + 1} im Code zeigen`, `Show line ${i + 1} in the code`)}">Code ${codeLine(item.start, i + 1)}</button></div><input id="tr${i}" data-i="${i}" autocomplete="off" spellcheck="false" autocapitalize="off" class="${shown ? ok ? 'ok' : 'no' : ''}">${shown ? `<div class="fb">${ok ? `<b class="good">${t('Richtig.', 'Correct.')}</b>` : `<b class="badt">${t('Falsch.', 'Wrong.')}</b> <code>${esc(z.antwort)}</code>`} ${L(z)}</div>` : ''}`; }).join('')}${on ? '' : `<span></span><div class="row"><button class="btn pri">${t('Prüfen', 'Check')}</button>${shown ? `<button type="button" class="btn" id="again">${t('Neu versuchen', 'Try again')}</button>` : ''}</div>`}</form>`; wireAnswers(el);
+  $$('[data-go]', el).forEach((b) => { b.onclick = () => showLine(codeLine(ed.value, +b.dataset.go)); });
 }
 function renderSnips(el, shown, on) {
   const a = answers(), O = { C: t('Compilerfehler', 'Compile error'), L: t('Laufzeitfehler', 'Runtime error'), OK: t('korrekt', 'correct') };
@@ -88,6 +89,11 @@ function wireAnswers(el) {
   const a = answers(); $$('[data-i]', el).forEach((x) => { x.value = a[x.dataset.i] ?? ''; x.oninput = () => { while (a.length < +x.dataset.i) a.push(null); a[x.dataset.i] = x.value; persist(); }; });
   $('form', el).onsubmit = (e) => { e.preventDefault(); if (live()) return; if (!a.some((x) => x)) return toast(t('Bitte erst mindestens eine Antwort eingeben.', 'Please enter at least one answer first.')); S.checked[item.id] = true; doneCheck(); persist(); renderDoc(); buttons(); };
   const g = $('#again', el); if (g) g.onclick = () => { delete S.checked[item.id]; delete S.answers[item.id]; persist(); renderDoc(); buttons(); $('[data-i]')?.focus(); };
+}
+/** Number of the code line that carries the comment // Zeile n (0 if it was deleted). */
+const codeLine = (src, n) => src.split('\n').findIndex((l) => new RegExp(`// Zeile ${n}\\s*$`).test(l)) + 1;
+function showLine(n) {
+  if (!n) return; ed.goto(n, 1); const v = ed.value.split('\n'), s = v.slice(0, n - 1).reduce((a, l) => a + l.length + 1, 0), k = v[n - 1]; ed.el.setSelectionRange(s + k.search(/\S/), s + k.length);
 }
 const allRight = () => item.art === 'trace' ? item.zeilen.every((z, i) => sameAnswer(answers()[i], z.antwort)) : item.art === 'fehler' ? item.schnipsel.every((s, i) => answers()[i] === s.art) : true;
 function doneCheck() { const code = item.art === 'trace' || last.tests && last.tests.pass, ans = item.art === 'code' || S.checked[item.id]; if (code && ans && allRight() && !S.done[item.id]) { S.done[item.id] = true; persist(); renderSide(); } }
