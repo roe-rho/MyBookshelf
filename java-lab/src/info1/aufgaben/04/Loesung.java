@@ -1,29 +1,33 @@
 class Gewaechshaus {
 
     static int[] bereich(int[] hoehen, int h) {
-        if (hoehen == null) return new int[]{-1, -1};
-        int erster = grenze(hoehen, h, false); //@1
-        if (erster == hoehen.length || hoehen[erster] != h) { //@2
-            return new int[]{-1, -1};
-        }
-        int letzter = grenze(hoehen, h, true) - 1; //@3
+        if (hoehen == null) return new int[]{-1, -1}; //@1
+        int erster = suche(hoehen, h, true); //@2
+        int letzter = suche(hoehen, h, false);
         return new int[]{erster, letzter};
     }
 
-    /** Kleinster Index i mit a[i] >= h, bei echtGroesser mit a[i] > h. Sonst a.length. */
-    static int grenze(int[] a, int h, boolean echtGroesser) {
+    /** Binaere Suche nach dem ersten oder dem letzten Vorkommen von h, sonst -1. */
+    static int suche(int[] a, int h, boolean erstes) {
         int links = 0;
-        int rechts = a.length; //@4
-        while (links < rechts) { //@5
-            int mitte = links + (rechts - links) / 2; //@6
-            boolean passt = echtGroesser ? a[mitte] > h : a[mitte] >= h;
-            if (passt) {
-                rechts = mitte; //@7
+        int rechts = a.length - 1;
+        int treffer = -1; //@3
+        while (links <= rechts) { //@4
+            int mitte = (links + rechts) / 2;
+            if (a[mitte] == h) {
+                treffer = mitte; //@5
+                if (erstes) {
+                    rechts = mitte - 1; //@6
+                } else {
+                    links = mitte + 1; //@7
+                }
+            } else if (h > a[mitte]) {
+                links = mitte + 1;
             } else {
-                links = mitte + 1; //@8
+                rechts = mitte - 1;
             }
         }
-        return links;
+        return treffer; //@8
     }
 
     public static void main(String[] args) {

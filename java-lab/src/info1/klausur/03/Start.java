@@ -17,6 +17,6 @@ class Klausur3 {
         System.out.println(istPalindrom("Ein Esel lese nie")); // erwartet: true
         char[] b = {'V', 'W', 'R', 'W', 'V'};
         ordne(b);
-        System.out.println(b);                                 // erwartet: WWRVV
+        System.out.println(new String(b));                     // erwartet: WWRVV
     }
 }

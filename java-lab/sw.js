@@ -2,7 +2,7 @@
 const APP = 'java-lab-app', ENGINE = 'java-lab-engine-1';
 const BIG = ['engine/compiler.wasm', 'engine/compile-classlib-teavm.bin', 'engine/runtime-classlib-teavm.bin'];
 const FILES = ['./', 'app.css', 'icon.svg', 'data/info1.json', 'data/info2.json', 'engine/worker.js', 'engine/local.js', 'engine/instrument.js', 'engine/teavm-runtime.js', 'engine/RT.java', 'engine/Scanner.java', 'engine/Harness.java',
-  ...['app', 'highlight', 'editor', 'viz-core', 'viz-info1', 'viz-info2', 'store', 'engine', 'online', 'source', 'harness', 'bans', 'javac-help', 'score'].map((f) => `js/${f}.js`)];
+  ...['app', 'highlight', 'editor', 'motion', 'viz-core', 'viz-info1', 'viz-info2', 'store', 'engine', 'online', 'source', 'harness', 'bans', 'javac-help', 'score'].map((f) => `js/${f}.js`)];
 const url = (f) => new URL(f, registration.scope).href, big = new Set(BIG.map(url));
 addEventListener('install', (e) => { e.waitUntil((async () => { await (await caches.open(APP)).addAll(FILES.map((f) => new Request(url(f), { cache: 'no-cache' }))); await (await caches.open(ENGINE)).addAll(BIG.map(url)); await skipWaiting(); })()); });
 addEventListener('activate', (e) => { e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('java-lab-') && k !== APP && k !== ENGINE) await caches.delete(k); await clients.claim(); })()); });

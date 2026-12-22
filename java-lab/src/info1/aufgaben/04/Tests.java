@@ -12,13 +12,13 @@ class JTests {
         t("null§null", null, 1, -1, -1);
         t("Alle gleich§All equal", new int[]{7, 7, 7, 7}, 7, 0, 3);
         t("h = Integer.MAX_VALUE§h = Integer.MAX_VALUE", new int[]{1, Integer.MAX_VALUE, Integer.MAX_VALUE}, Integer.MAX_VALUE, 1, 2);
-        JT.eq("Eine Million gleiche Werte, 20000 Suchen: O(log n)§One million equal values, 20000 searches: O(log n)", "ok", () -> {
+        JT.eq("Eine Million gleiche Werte, 20000 Suchen§One million equal values, 20000 searches", "ok", () -> {
             int[] g = new int[1000000]; for (int i = 0; i < g.length; i++) g[i] = 5;
             long start = System.currentTimeMillis();
             for (int i = 0; i < 20000; i++) {
                 int[] b = Gewaechshaus.bereich(g, 5);
                 if (b[0] != 0 || b[1] != 999999) return b[0] + " bis " + b[1];
-                if (System.currentTimeMillis() - start > 2500) return "nach " + (i + 1) + " Suchen abgebrochen: zu langsam (O(n)?)";
+                if (System.currentTimeMillis() - start > 2500) return "nach " + (i + 1) + " Suchen abgebrochen: zu langsam";
             }
             return "ok";
         });

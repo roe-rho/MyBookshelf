@@ -1,13 +1,12 @@
-class Kuechenwaage {
+class Punkterichter {
 
-    /** Liest eine ganze Zahl aus Text. Zu grosse Werte werden begrenzt, ungueltiger Text ergibt 0. */
-    static int inGramm(String text) {
+    static int[] spiegel(int[] punkte) {
         // Dein Code
-        return 0;
+        return new int[6];
     }
 
     public static void main(String[] args) {
-        System.out.println(inGramm("250"));         // erwartet: 250
-        System.out.println(inGramm("3000000000"));  // erwartet: 2147483647
+        for (int x : spiegel(new int[]{95, 60, 74, 20})) System.out.print(x + " "); // erwartet: 1 0 2 0 1 2
+        System.out.println();
     }
 }

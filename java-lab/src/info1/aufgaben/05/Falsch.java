@@ -1,8 +1,4 @@
-class Tortenwaage {
-    static int anzahl(int[] g, int ziel) { return g == null ? 0 : z(g, 0, ziel); }
-    static int z(int[] g, int i, int rest) {
-        if (rest == 0) return 1;
-        if (i == g.length || rest < 0) return 0;
-        return z(g, i + 1, rest) + z(g, i + 1, rest - g[i]);
-    }
+class Sauerteig {
+    static int quersumme(int n) { if (n < 10) return n; return n % 10 + quersumme(n / 10); }
+    static int tage(int n) { if (n <= 10) return 0; return 1 + tage(quersumme(n)); }
 }

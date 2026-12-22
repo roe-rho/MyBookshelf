@@ -19,7 +19,7 @@ test('edge cases', () => {
   for (const [n, to, r] of [[200, 'byte', -56], [128, 'byte', -128], [-1, 'byte', -1], [2147483647, 'short', -1], [-2147483648, 'byte', 0], [32768, 'short', -32768], [127, 'byte', 127]]) assert.match(end(v1.castbits, { n, to }), new RegExp(`<b>${r}</b>|= <b>${r}</b>`));
   assert.match(end(v1.binsuche, { x: 42 }), /gefunden/); assert.match(end(v1.binsuche, { x: 28 }), /gefunden/); assert.match(end(v1.binsuche, { x: 27 }), /-1/); assert.match(end(v1.binsuche, { x: -999 }), /-1/); assert.match(end(v1.binsuche, { x: 999 }), /-1/);
   assert.match(end(v1.bubble, { a: [5] }), /0 Vergleiche/); assert.match(end(v1.bubble, { a: [5, 4, 3, 2, 1] }), /10 Vergleiche, 10/);
-  assert.match(end(v1.rekursion, { f: 'fak', n: 0 }), /<b>1<\/b>/); assert.match(end(v1.rekursion, { f: 'fib', n: 5 }), /15 Aufrufe für fib\(5\) = 5/);
+  assert.match(end(v1.rekursion, { f: 'fak', n: 0 }), /<b>1<\/b>/); assert.match(end(v1.rekursion, { f: 'sum', n: 5 }), /summe\(5\) = <b>15<\/b> nach 5 Aufrufen/); assert.match(end(v1.rekursion, { f: 'sum', n: 0 }), /<b>0<\/b>/);
   assert.match(end(v1.arrayshift, { a: [0, 0] }), /0 gute/);
   for (const [i, s] of [[0, ''], [0, 'a'], [0, '-1'], [0, '1e3'], [0, '1000000000']]) assert.equal(v1.quersumme.inputs[i].parse(s), null);
   assert.equal(javaHash('Vanda'), 82421440); assert.equal(javaHash('polygenelubricants'), -2147483648);

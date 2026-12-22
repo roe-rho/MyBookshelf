@@ -8,7 +8,7 @@ class JTests {
         m("mittelwert nur ungültige Werte§mittelwert only invalid values", 0.0, -1, -5);
         m("mittelwert leer§mittelwert empty", 0.0);
         JT.near("mittelwert null§mittelwert null", 0.0, () -> Backofen.mittelwert(null));
-        m("mittelwert ohne Überlauf§mittelwert without overflow", 2147483647.0, Integer.MAX_VALUE, Integer.MAX_VALUE);
+        m("mittelwert zweier sehr großer Werte§mittelwert of two very large values", 2147483647.0, Integer.MAX_VALUE, Integer.MAX_VALUE);
         h("heissester: erstes Vorkommen§heissester: first occurrence", 3, 180, 175, -1, 200, 200);
         h("heissester nur negative Werte§heissester only negative values", 1, -9, -2, -5);
         h("heissester leer§heissester empty", -1);

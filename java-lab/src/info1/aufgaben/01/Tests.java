@@ -13,7 +13,7 @@ class JTests {
         t("Kleinster Fall \"0-0\"§Smallest case \"0-0\"", true, "0-0");
         t("Führende Null in der Prüfzahl: \"10-01\"§Leading zero in the check number: \"10-01\"", false, "10-01");
         t("40 Ziffern (passt in kein long)§40 digits (does not fit a long)", true, "9999999999999999999999999999999999999999-360");
-        t("Überlauf-Falle \"1-4294967297\"§Overflow trap \"1-4294967297\"", false, "1-4294967297");
+        t("Prüfzahl größer als int: \"1-4294967297\"§Check number larger than int: \"1-4294967297\"", false, "1-4294967297");
         t("Arabisch-indische Ziffer ist nicht '0' bis '9'§Arabic-Indic digit is not '0' to '9'", false, "\u0663-3");
     }
 }

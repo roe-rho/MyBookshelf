@@ -1,20 +1,18 @@
-class Tortenwaage {
+class Sauerteig {
 
-    static int anzahl(int[] g, int ziel) {
-        if (g == null) return 0;
-        return zaehle(g, 0, ziel); //@1
+    static int quersumme(int n) {
+        if (n <= 0) return 0; //@1
+        return n % 10 + quersumme(n / 10); //@2
     }
 
-    static int zaehle(int[] g, int i, long rest) { //@2
-        if (i == g.length) { //@3
-            return rest == 0 ? 1 : 0; //@4
-        }
-        int ohne = zaehle(g, i + 1, rest); //@5
-        int mit = zaehle(g, i + 1, rest - g[i]); //@6
-        return ohne + mit; //@7
+    static int tage(int n) {
+        if (n < 10) return 0; //@3
+        int morgen = quersumme(n); //@4
+        return 1 + tage(morgen); //@5
     }
 
     public static void main(String[] args) {
-        System.out.println(anzahl(new int[]{2, 3, 5, 7}, 10)); // 2
+        System.out.println(quersumme(9875)); // 29
+        System.out.println(tage(9875));      // 3
     }
 }

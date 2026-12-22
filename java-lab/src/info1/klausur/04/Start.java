@@ -1,23 +1,29 @@
-class Etikett {
+class Versand {
 
-    static boolean gleich(String a, String b) {
-        return false;
-    }
-
-    static int vergleiche(String a, String b) {
+    static int porto(int gramm, boolean express) {
+        // Dein Code
         return 0;
     }
 
-    static int streuwert(String s) {
-        return -1;
+    static int pakete(int[] gramm, int grenze) {
+        // Dein Code
+        return -2;
     }
 
-    static boolean istSortiert(String[] etiketten) {
-        return false;
+    static int kaeltesterTag(double[][] messung) {
+        // Dein Code
+        return -2;
+    }
+
+    static String zeile(String kunde, int cent) {
+        // Dein Code
+        return "";
     }
 
     public static void main(String[] args) {
-        System.out.println(gleich("Vanda", new String("Vanda"))); // erwartet: true
-        System.out.println(vergleiche("Mehl", "Mehlsack"));       // erwartet: -1
+        System.out.println(porto(12500, false));                              // erwartet: 990
+        System.out.println(pakete(new int[]{900, 800, 400, 1500}, 2000));     // erwartet: 2
+        System.out.println(kaeltesterTag(new double[][]{{18, 20}, {}, {17}})); // erwartet: 2
+        System.out.println(zeile("Mia", 1205));                               // erwartet: Mia: 12,05 Euro
     }
 }

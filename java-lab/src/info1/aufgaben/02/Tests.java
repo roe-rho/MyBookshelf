@@ -16,8 +16,10 @@ class JTests {
         JT.eq("200000 Elemente in Linearzeit§200000 elements in linear time", "ok", () -> {
             int[] a = new int[200000]; for (int i = 0; i < a.length; i++) a[i] = i;
             long start = System.currentTimeMillis();
-            for (int runde = 0; runde < 5; runde++) Karussell.rotiere(a, 20000);
-            if (System.currentTimeMillis() - start > 1500) return "zu langsam: O(n * k)?";
+            for (int runde = 0; runde < 5; runde++) {
+                Karussell.rotiere(a, 20000);
+                if (System.currentTimeMillis() - start > 1500) return "zu langsam: n * k Schritte?";
+            }
             return a[0] == 100000 && a[100000] == 0 && a[199999] == 99999 ? "ok" : "a[0] = " + a[0];
         });
     }

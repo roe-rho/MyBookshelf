@@ -7,7 +7,7 @@ export default {
     { t: { de: 'Zucker und Salz tauschen die Schüssel nur mit Hilfe einer dritten: <code>int merker = a[i]; a[i] = a[j]; a[j] = merker;</code>. Ohne Hilfsvariable wäre ein Wert verloren.', en: 'Sugar and salt can only swap bowls with the help of a third one: <code>int merker = a[i]; a[i] = a[j]; a[j] = merker;</code>. Without the helper variable one value would be lost.' } },
     { h: { de: 'Der Ablauf', en: 'How it works' } },
     { viz: 'bubble' },
-    { t: { de: 'Äußere Schleife: Durchgänge. Innere Schleife: Nachbarn vergleichen, jedes Mal eine Stelle weniger (<code>- i</code>), weil hinten schon alles stimmt. Vergleiche: n · (n - 1) / 2, also O(n²). Absteigend wird es, wenn Sie <code>&gt;</code> durch <code>&lt;</code> ersetzen.', en: 'Outer loop: passes. Inner loop: compare neighbours, one position less each time (<code>- i</code>), because the end is already right. Comparisons: n · (n - 1) / 2, so O(n²). Replace <code>&gt;</code> with <code>&lt;</code> to sort descending.' } },
+    { t: { de: 'Äußere Schleife: Durchgänge. Innere Schleife: Nachbarn vergleichen, jedes Mal eine Stelle weniger (<code>- i</code>), weil hinten schon alles stimmt. Vergleiche: n · (n - 1) / 2. Absteigend wird es, wenn Sie <code>&gt;</code> durch <code>&lt;</code> ersetzen.', en: 'Outer loop: passes. Inner loop: compare neighbours, one position less each time (<code>- i</code>), because the end is already right. Comparisons: n · (n - 1) / 2. Replace <code>&gt;</code> with <code>&lt;</code> to sort descending.' } },
     { code: { quelle: r`import java.util.Arrays;
 
 class Main {
@@ -29,7 +29,7 @@ class Main {
         System.out.println(vergleiche + " Vergleiche, " + tausche + " Tausche");
     }
 }`, ausgabe: '[2, 5, 4, 1, 8]\n[2, 4, 1, 5, 8]\n[2, 1, 4, 5, 8]\n[1, 2, 4, 5, 8]\n10 Vergleiche, 7 Tausche' } },
-    { falle: { de: 'Innere Grenze <code>j &lt; a.length</code> greift mit <code>a[j + 1]</code> über das Ende hinaus: <code>ArrayIndexOutOfBoundsException</code>. Mit <code>&gt;=</code> statt <code>&gt;</code> tauschen gleiche Werte, die Sortierung ist dann nicht mehr <b>stabil</b>.', en: 'With the inner limit <code>j &lt; a.length</code>, <code>a[j + 1]</code> reaches past the end: <code>ArrayIndexOutOfBoundsException</code>. With <code>&gt;=</code> instead of <code>&gt;</code> equal values swap and the sort is no longer <b>stable</b>.' } },
+    { falle: { de: 'Innere Grenze <code>j &lt; a.length</code> greift mit <code>a[j + 1]</code> über das Ende hinaus: <code>ArrayIndexOutOfBoundsException</code>. Mit <code>&gt;=</code> statt <code>&gt;</code> tauschen auch gleiche Werte. Das ist unnötige Arbeit.', en: 'With the inner limit <code>j &lt; a.length</code>, <code>a[j + 1]</code> reaches past the end: <code>ArrayIndexOutOfBoundsException</code>. With <code>&gt;=</code> instead of <code>&gt;</code> equal values swap too. That is wasted work.' } },
     { quiz: { quelle: r`class Main {
     public static void main(String[] args) {
         int[] a = {4, 3, 2, 1};

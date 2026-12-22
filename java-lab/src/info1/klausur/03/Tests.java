@@ -6,7 +6,7 @@ class JTests {
         p("a) \"Orchidee\"§a) \"Orchidee\"", false, "Orchidee");
         p("a) Gerade Länge \"Anna\"§a) Even length \"Anna\"", true, "Anna");
         p("a) Leer§a) Empty", true, "");
-        p("a) Nur Satzzeichen \"?!\"§a) Only punctuation \"?!\"", true, "?!");
+        p("a) Nur Leerzeichen§a) Only spaces", true, "   ");
         p("a) null§a) null", false, null);
         p("a) Umlaut \"Äbä\"§a) Umlaut \"Äbä\"", true, "Äbä");
         p("a) Fehler in der Mitte \"abca\"§a) Mismatch in the middle \"abca\"", false, "abca");

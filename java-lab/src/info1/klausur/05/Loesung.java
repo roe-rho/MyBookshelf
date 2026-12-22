@@ -2,8 +2,8 @@ class Baeckerei {
 
     static int[] lies(String zeile) {
         if (zeile == null) return null;
-        String[] teile = zeile.split(";", -1); //@1
-        if (teile.length != 3 || teile[0].trim().isEmpty()) return null; //@2
+        String[] teile = zeile.split(";"); //@1
+        if (teile.length != 3 || teile[0].length() == 0) return null; //@2
         int menge = zahl(teile[1]);
         int preis = zahl(teile[2]);
         if (menge < 1 || preis < 0) return null; //@3
@@ -11,7 +11,7 @@ class Baeckerei {
     }
 
     static int zahl(String s) {
-        if (s.isEmpty() || s.length() > 6) return -1; //@4
+        if (s.length() == 0 || s.length() > 6) return -1; //@4
         for (int i = 0; i < s.length(); i++) {
             if (s.charAt(i) < '0' || s.charAt(i) > '9') return -1;
         }
@@ -64,7 +64,7 @@ class Baeckerei {
     }
 
     static String name(String zeile) {
-        return zeile.split(";", -1)[0].trim();
+        return zeile.split(";")[0];
     }
 
     public static void main(String[] args) {

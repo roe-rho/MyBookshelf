@@ -1,40 +1,36 @@
 class Main {
-    static int zaehler = 0;
-
     static void wert(int x) {
         x += 10;
-        zaehler++;
     }
 
     static void feld(int[] f) {
         f[0] += 10;
         f = new int[]{99, 99};
         f[1] = 5;
-        zaehler++;
     }
 
-    static boolean pruefe(int x) {
-        zaehler += x;
+    static boolean pruefe(int[] z, int x) {
+        z[0] += x;
         return x > 1;
     }
 
-    static int stufe(int n) {
+    static int stufe(int[] z, int n) {
         if (n <= 0) return 0;
-        zaehler = n;
-        int x = stufe(n - 2);
+        z[0] = n;
+        int x = stufe(z, n - 2);
         return x + n;
     }
 
-    static void schatten() {
-        int zaehler = 100;
-        zaehler++;
-        Main.zaehler--;
+    static void senke(int[] z, int k) {
+        k = 100;
+        z[0]--;
     }
 
     public static void main(String[] args) {
         int n = 1;
         int[] a = {1, 2};
         int[] b = a;
+        int[] z = {2};
         wert(n);
         feld(b);
         System.out.println(n + " " + a[0] + " " + a[1]);          // Zeile 1
@@ -43,19 +39,19 @@ class Main {
         b[0] = 0;
         System.out.println(a[0] + b[0] + " " + a[0] + b[0]);      // Zeile 2
 
-        boolean p = pruefe(1) && pruefe(5) || pruefe(2);
-        System.out.println(p + " " + zaehler);                    // Zeile 3
+        boolean p = pruefe(z, 1) && pruefe(z, 5) || pruefe(z, 2);
+        System.out.println(p + " " + z[0]);                       // Zeile 3
 
-        boolean q = pruefe(3) | pruefe(4);
-        System.out.println(q + " " + zaehler);                    // Zeile 4
+        boolean q = pruefe(z, 3) | pruefe(z, 4);
+        System.out.println(q + " " + z[0]);                       // Zeile 4
 
         String s = "Vanille";
-        String t = "Van" + "ille";
+        String t = s;
         String u = new String(s);
         System.out.println((s == t) + " " + (s == u) + " " + s.equals(u)); // Zeile 5
 
         s.concat("eis");
-        s.toUpperCase();
+        s.toLowerCase();
         System.out.println(s);                                    // Zeile 6
 
         int i = 3;
@@ -77,9 +73,9 @@ class Main {
         }
         System.out.println(k);                                    // Zeile 10
 
-        System.out.println(stufe(5) + " " + zaehler);             // Zeile 11
+        System.out.println(stufe(z, 5) + " " + z[0]);             // Zeile 11
 
-        schatten();
-        System.out.println(zaehler);                              // Zeile 12
+        senke(z, z[0]);
+        System.out.println(z[0]);                                 // Zeile 12
     }
 }

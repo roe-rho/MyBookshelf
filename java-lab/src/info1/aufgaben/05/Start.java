@@ -1,12 +1,17 @@
-class Tortenwaage {
+class Sauerteig {
 
-    /** Anzahl der Auswahlen aus g, deren Summe genau ziel ist. Rekursiv, ohne Schleife. */
-    static int anzahl(int[] g, int ziel) {
-        // Dein Code (eine rekursive Hilfsmethode ist erlaubt)
+    static int quersumme(int n) {
+        // Dein Code, rekursiv
+        return -1;
+    }
+
+    static int tage(int n) {
+        // Dein Code, rekursiv
         return -1;
     }
 
     public static void main(String[] args) {
-        System.out.println(anzahl(new int[]{2, 3, 5, 7}, 10)); // erwartet: 2
+        System.out.println(quersumme(9875)); // erwartet: 29
+        System.out.println(tage(9875));      // erwartet: 3
     }
 }

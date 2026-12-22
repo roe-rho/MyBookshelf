@@ -1,29 +1,23 @@
 export default {
-  titel: { de: 'Küchenwaage ohne Überlauf', en: 'Kitchen scale without overflow' }, thema: { de: 'Datentypen, Überlauf', en: 'Data types, overflow' }, schwer: 3,
+  titel: { de: 'Backwettbewerb: Notenspiegel', en: 'Baking contest: grade overview' }, thema: { de: 'Verzweigungen, Arrays', en: 'Branches, arrays' }, schwer: 2,
   text: {
-    de: `<p>Eine Küchenwaage liefert ihren Messwert als Text. Eine echte Waage bleibt bei zu viel Gewicht auf der höchsten Anzeige stehen, statt plötzlich negative Werte zu zeigen. Genau so soll sich Ihre Methode verhalten.</p>
-<p>Schreiben Sie <code>static int inGramm(String text)</code>:</p>
-<ul><li>Optionales Vorzeichen <code>+</code> oder <code>-</code>, danach mindestens eine Ziffer <code>'0'</code> bis <code>'9'</code>, sonst nichts. Führende Nullen sind erlaubt.</li><li>Werte über <code>Integer.MAX_VALUE</code> ergeben <code>MAX_VALUE</code>, Werte unter <code>Integer.MIN_VALUE</code> ergeben <code>MIN_VALUE</code>.</li><li>Ungültiger Text und <code>null</code> ergeben <code>0</code>, auch wenn der Text vor der ungültigen Stelle schon zu groß war.</li></ul>
-<p><b>Einschränkung:</b> Rechnen Sie nur mit <code>int</code>. Kein <code>long</code>, kein <code>double</code>.</p>`,
-    en: `<p>A kitchen scale delivers its reading as text. A real scale stays at its highest display when overloaded instead of suddenly showing negative values. Your method should behave the same way.</p>
-<p>Write <code>static int inGramm(String text)</code>:</p>
-<ul><li>Optional sign <code>+</code> or <code>-</code>, then at least one digit <code>'0'</code> to <code>'9'</code>, nothing else. Leading zeros are fine.</li><li>Values above <code>Integer.MAX_VALUE</code> give <code>MAX_VALUE</code>, values below <code>Integer.MIN_VALUE</code> give <code>MIN_VALUE</code>.</li><li>Invalid text and <code>null</code> give <code>0</code>, even if the text was already too large before the invalid character.</li></ul>
-<p><b>Restriction:</b> calculate with <code>int</code> only. No <code>long</code>, no <code>double</code>.</p>` },
-  verbote: [{ muster: '\\b(long|Long|double|Double|float|Float|BigInteger|BigDecimal)\\b', de: 'Nur int: kein long, double, float oder BigInteger.', en: 'int only: no long, double, float or BigInteger.' }, { muster: '\\b(parseInt|valueOf|Scanner|\\w+Exact)\\b', de: 'Keine fertige Umwandlung (parseInt, valueOf, Scanner, addExact).', en: 'No ready-made conversion (parseInt, valueOf, Scanner, addExact).' }],
+    de: `<p>Beim Backwettbewerb bekommt jeder Kuchen 0 bis 100 Punkte. Die Jury braucht zwei Auswertungen in einer Methode.</p>
+<p>Schreiben Sie <code>static int[] spiegel(int[] punkte)</code>. Das Ergebnis hat <b>6</b> Felder:</p>
+<ul><li>Index 0 bis 4: Anzahl der Kuchen mit <i>sehr gut</i> (ab 91), <i>gut</i> (ab 75), <i>befriedigend</i> (ab 58), <i>ausreichend</i> (ab 50), <i>nicht ausreichend</i>.</li><li>Index 5: Index der <b>häufigsten</b> Note (0 bis 4). Bei gleicher Anzahl gewinnt die bessere Note. Ohne gültigen Kuchen steht hier -1.</li><li>Werte unter 0 oder über 100 sind Tippfehler und zählen nicht. <code>null</code> zählt wie ein leeres Array.</li></ul>`,
+    en: `<p>In the baking contest every cake gets 0 to 100 points. The jury needs two results from one method.</p>
+<p>Write <code>static int[] spiegel(int[] punkte)</code>. The result has <b>6</b> fields:</p>
+<ul><li>Index 0 to 4: number of cakes graded <i>very good</i> (from 91), <i>good</i> (from 75), <i>satisfactory</i> (from 58), <i>sufficient</i> (from 50), <i>not sufficient</i>.</li><li>Index 5: index of the <b>most frequent</b> grade (0 to 4). On a tie the better grade wins. Without any valid cake it is -1.</li><li>Values below 0 or above 100 are typing errors and do not count. <code>null</code> counts like an empty array.</li></ul>` },
   hinweise: [
-    { de: 'Ist der Überlauf passiert, ist es zu spät: Man sieht es dem Ergebnis nicht sicher an. Prüfen Sie <b>vor</b> dem Rechnen, ob die nächste Ziffer noch in den Becher passt.', en: 'Once the overflow has happened it is too late: the result does not reliably show it. Check <b>before</b> calculating whether the next digit still fits in the cup.' },
-    { de: 'Stellen Sie <code>wert * 10 - ziffer &gt;= MIN_VALUE</code> nach <code>wert</code> um. Der negative Bereich ist um eins größer, also ist negativ sammeln einfacher.', en: 'Rearrange <code>wert * 10 - ziffer &gt;= MIN_VALUE</code> for <code>wert</code>. The negative range is one larger, so collecting negatively is easier.' },
-    { de: 'Bei Überlauf nicht sofort zurückkehren, sondern nur einen <code>boolean</code> setzen und weiter prüfen (<code>"99999999999x"</code>). Am Ende: <code>-Integer.MIN_VALUE</code> ist wieder <code>MIN_VALUE</code>!', en: 'On overflow do not return at once: set a <code>boolean</code> and keep validating (<code>"99999999999x"</code>). At the end: <code>-Integer.MIN_VALUE</code> is <code>MIN_VALUE</code> again!' }],
+    { de: 'Zwei getrennte Schritte: erst zählen, dann im fertigen Zähler das Maximum suchen.', en: 'Two separate steps: count first, then search the finished counters for the maximum.' },
+    { de: 'Eine <code>if / else if</code>-Kette von der höchsten Grenze abwärts. Tippfehler mit <code>continue</code> überspringen.', en: 'An <code>if / else if</code> chain from the highest limit downwards. Skip typing errors with <code>continue</code>.' },
+    { de: 'Starten Sie die Maximumsuche mit <code>bester = -1</code> und <code>meiste = 0</code>. Mit echt größer (<code>&gt;</code>) bleibt bei Gleichstand die bessere Note stehen.', en: 'Start the maximum search with <code>bester = -1</code> and <code>meiste = 0</code>. With strictly greater (<code>&gt;</code>) the better grade stays on a tie.' }],
   erkl: [
-    { de: 'Erst <code>null</code>, dann leer. Umgekehrt gäbe es eine <code>NullPointerException</code>.', en: 'First <code>null</code>, then empty. The other way round would throw a <code>NullPointerException</code>.' },
-    { de: 'Mit Vorzeichen beginnt die Zahl an Position 1. <code>||</code> bindet stärker als <code>? :</code>.', en: 'With a sign the digits start at position 1. <code>||</code> binds tighter than <code>? :</code>.' },
-    { de: 'Nur ein Vorzeichen ohne Ziffer ist ungültig.', en: 'A sign without any digit is invalid.' },
-    { de: 'Wir sammeln im <b>negativen</b> Bereich: Er reicht bis -2147483648, der positive nur bis 2147483647.', en: 'We collect in the <b>negative</b> range: it reaches -2147483648, the positive one only 2147483647.' },
-    { de: 'Diese Prüfung läuft auch nach einem Überlauf weiter.', en: 'This check keeps running even after an overflow.' },
-    { de: 'Umgestellte Bedingung. Java rundet bei der Division zur Null hin, für negative Zahlen also auf. Genau diese Grenze brauchen wir.', en: 'The rearranged condition. Java division rounds towards zero, so upwards for negative numbers. That is exactly the limit we need.' },
-    { de: 'Nur merken, nicht zurückkehren.', en: 'Only remember it, do not return.' },
-    { de: 'Kann nach der Prüfung nicht mehr überlaufen.', en: 'Cannot overflow after the check.' },
-    { de: 'Sonderfall <code>"2147483648"</code>: passt negativ gerade noch, positiv nicht mehr.', en: 'Special case <code>"2147483648"</code>: still fits as a negative number but not as a positive one.' }],
-  komplex: { de: 'Zeit O(n), Speicher O(1).', en: 'Time O(n), memory O(1).' },
-  fallen: [{ de: 'Der Test <code>neu &lt; alt</code> erkennt nicht jeden Überlauf: 6000000000 wird zu 1705032704, und das ist größer als 600000000.', en: 'The check <code>new &lt; old</code> misses overflows: 6000000000 becomes 1705032704, which is larger than 600000000.' }, { de: 'Auch <code>Math.abs(Integer.MIN_VALUE)</code> ist negativ.', en: '<code>Math.abs(Integer.MIN_VALUE)</code> is negative as well.' }]
+    { de: 'Ein <code>int</code>-Array startet mit lauter Nullen, die Zähler sind also schon bereit.', en: 'An <code>int</code> array starts filled with zeros, so the counters are ready.' },
+    { de: '<code>continue</code> springt sofort zum nächsten Kuchen.', en: '<code>continue</code> jumps straight to the next cake.' },
+    { de: 'Von oben nach unten: Der erste passende Zweig gewinnt. Deshalb reicht jeweils die untere Grenze.', en: 'From top to bottom: the first matching branch wins. So the lower limit is enough each time.' },
+    { de: 'Nur die fünf Notenfelder, nicht Index 5.', en: 'Only the five grade fields, not index 5.' },
+    { de: 'Echt größer: Bei Gleichstand bleibt der kleinere Index, also die bessere Note.', en: 'Strictly greater: on a tie the smaller index stays, so the better grade.' }],
+  komplex: { de: 'Ein Durchlauf durch die Punkte, dazu fünf Schritte. Ein Array mit 6 Feldern.', en: 'One pass through the points plus five steps. One array with 6 fields.' },
+  fallen: [
+    { de: '<code>&gt;= 50</code> vor <code>&gt;= 58</code>: Dann wird niemand mehr „befriedigend“.', en: '<code>&gt;= 50</code> before <code>&gt;= 58</code>: then nobody gets “satisfactory” any more.' }]
 };
