@@ -1,0 +1,12 @@
+1 11 2
+11 110
+true 5
+true 12
+true false true
+Vanille
+5 8
+-56 3 6.0
+68 C1
+110
+9 1
+0

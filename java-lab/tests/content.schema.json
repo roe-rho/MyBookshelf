@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "text": { "type": "object", "required": ["de", "en"], "additionalProperties": false, "properties": { "de": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } } },
+    "ban": { "type": "object", "required": ["muster", "de", "en"], "additionalProperties": false, "properties": { "muster": { "type": "string" }, "in": { "type": "array", "items": { "type": "string" }, "minItems": 1 }, "de": { "type": "string" }, "en": { "type": "string" } } },
+    "explained": { "type": "object", "required": ["zeile", "de", "en"], "additionalProperties": false, "properties": { "zeile": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 1 }, "de": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } } },
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "nr", "art", "titel", "thema", "text", "hinweise", "start"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^info[12]-(a|k)\\d\\d$" }, "nr": { "type": "integer", "minimum": 1 },
+        "art": { "enum": ["code", "trace", "fehler"] }, "schwer": { "enum": [2, 3] },
+        "titel": { "$ref": "#/definitions/text" }, "thema": { "$ref": "#/definitions/text" }, "text": { "$ref": "#/definitions/text" },
+        "minuten": { "type": "integer", "minimum": 5 }, "punkte": { "type": "integer", "minimum": 1 }, "punkteCode": { "type": "integer" },
+        "hinweise": { "type": "array", "items": { "$ref": "#/definitions/text" }, "minItems": 3, "maxItems": 3 },
+        "verbote": { "type": "array", "items": { "$ref": "#/definitions/ban" } },
+        "start": { "type": "string", "minLength": 20 }, "loesung": { "type": "string" }, "tests": { "type": "string" }, "anzahlTests": { "type": "integer", "minimum": 5 },
+        "erkl": { "type": "array", "items": { "$ref": "#/definitions/explained" }, "minItems": 5 },
+        "komplex": { "$ref": "#/definitions/text" }, "fallen": { "type": "array", "items": { "$ref": "#/definitions/text" }, "minItems": 1 },
+        "zeilen": { "type": "array", "minItems": 5, "items": { "type": "object", "required": ["antwort", "de", "en"], "additionalProperties": false, "properties": { "antwort": { "type": "string" }, "de": { "type": "string" }, "en": { "type": "string" } } } },
+        "schnipsel": { "type": "array", "minItems": 5, "items": { "type": "object", "required": ["code", "art", "de", "en"], "additionalProperties": false, "properties": { "code": { "type": "string" }, "art": { "enum": ["C", "L", "OK"] }, "methode": { "type": "boolean" }, "de": { "type": "string" }, "en": { "type": "string" } } } }
+      },
+      "allOf": [
+        { "if": { "properties": { "art": { "enum": ["code", "fehler"] } } }, "then": { "required": ["loesung", "tests", "anzahlTests", "erkl", "komplex", "fallen"] } },
+        { "if": { "properties": { "art": { "const": "trace" } } }, "then": { "required": ["zeilen"] } },
+        { "if": { "properties": { "art": { "const": "fehler" } } }, "then": { "required": ["schnipsel", "punkteCode"] } },
+        { "if": { "properties": { "id": { "pattern": "-k" } } }, "then": { "required": ["minuten", "punkte"] }, "else": { "required": ["schwer"] } }
+      ]
+    },
+    "block": {
+      "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": false,
+      "properties": {
+        "h": { "$ref": "#/definitions/text" }, "t": { "$ref": "#/definitions/text" }, "bild": { "$ref": "#/definitions/text" }, "falle": { "$ref": "#/definitions/text" }, "viz": { "type": "string" },
+        "code": { "type": "object", "required": ["quelle", "ausgabe"], "additionalProperties": false, "properties": { "quelle": { "type": "string" }, "ausgabe": { "type": "string" } } },
+        "quiz": { "type": "object", "required": ["quelle", "antwort", "de", "en"], "additionalProperties": false, "properties": { "quelle": { "type": "string" }, "antwort": { "type": "string" }, "de": { "type": "string" }, "en": { "type": "string" } } }
+      }
+    },
+    "lesson": { "type": "object", "required": ["id", "nr", "titel", "quelle", "inhalt", "start"], "additionalProperties": false,
+      "properties": { "id": { "type": "string", "pattern": "^info[12]-l\\d\\d$" }, "nr": { "type": "integer" }, "titel": { "$ref": "#/definitions/text" }, "quelle": { "type": "string" }, "start": { "type": "string" }, "inhalt": { "type": "array", "items": { "$ref": "#/definitions/block" }, "minItems": 5 } } }
+  },
+  "type": "object", "required": ["lernen", "aufgaben", "klausur"], "additionalProperties": false,
+  "properties": { "lernen": { "type": "array", "items": { "$ref": "#/definitions/lesson" } }, "aufgaben": { "type": "array", "items": { "$ref": "#/definitions/task" } }, "klausur": { "type": "array", "items": { "$ref": "#/definitions/task" } } }
+}

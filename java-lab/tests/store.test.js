@@ -1,0 +1,3 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { clean } from '../js/store.js';
+test('damaged storage never breaks the app', () => { const d = clean(null); for (const x of [undefined, 1, 'x', [], { code: 5, exam: { 'info1-k01': null, 'info1-k02': { start: 'x' } }, sel: [], split: 1e9, lang: 'fr' }]) assert.deepEqual(clean(x), d); });
+test('valid data survives', () => { const s = { ...clean(null), lang: 'en', code: { 'info1-a01': 'class A{}' }, answers: { 'info1-k01': ['1', null] }, exam: { 'info1-k01': { start: 1, end: null } }, done: { 'info2-l01': true } }; assert.deepEqual(clean(JSON.parse(JSON.stringify(s))), s); });

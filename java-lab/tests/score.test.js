@@ -1,0 +1,7 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { score, points, sameAnswer } from '../js/score.js';
+const z = Array.from({ length: 12 }, (_, i) => ({ antwort: 'a ' + i })), tr = { art: 'trace', punkte: 18, zeilen: z }, code = { art: 'code', punkte: 20, anzahlTests: 15 };
+const fe = { art: 'fehler', punkte: 18, punkteCode: 8, schnipsel: Array.from({ length: 10 }, () => ({ art: 'C' })) };
+test('trace', () => { assert.equal(score(tr, { answers: z.map((x) => ' a  ' + x.antwort.slice(2) + ' ') }).half, 36); assert.equal(score(tr, { answers: ['a 0'] }).half, 3); assert.equal(score(tr, {}).half, 0); });
+test('code', () => { const s = (ok, x) => score(code, { tests: { ok, total: 15, changed: true, rules: 0, ...x } }).half; assert.equal(s(15), 40); assert.equal(s(0), 0); assert.equal(s(14), 37); assert.equal(s(15, { changed: false }), 0); assert.equal(s(15, { rules: 1 }), 0); assert.equal(score(code, {}).half, 0); assert.equal(s(0, { total: 0 }), 0); });
+test('bug hunt', () => { const r = score(fe, { answers: Array(10).fill('C'), tests: { ok: 11, total: 11, changed: true, rules: 0 } }); assert.equal(r.half, 36); assert.equal(r.max, 36); assert.equal(score(fe, { answers: ['C', 'L'] }).half, 2); });
+test('display', () => { assert.equal(points(37, 'de'), '18,5'); assert.equal(points(37, 'en'), '18.5'); assert.equal(points(0, 'de'), '0'); assert.equal(sameAnswer('', ''), false); assert.equal(sameAnswer('True', 'true'), false); });
