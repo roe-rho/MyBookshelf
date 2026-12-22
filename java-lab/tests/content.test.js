@@ -7,7 +7,7 @@ for (const [info, d] of Object.entries(data)) {
   for (const t of [...d.aufgaben, ...d.klausur]) { all.push(t); const dir = `src/${info}/${t.id.includes('-k') ? 'klausur' : 'aufgaben'}/${t.id.slice(-2)}`;
     jobs[t.id + '-start'] = { src: normalize(t.start) };
     if (t.tests) { jobs[t.id + '-sol'] = { src: withTests(t.loesung, t.tests), main: 'JTests' }; jobs[t.id + '-solmain'] = { src: normalize(t.loesung) }; jobs[t.id + '-starttest'] = { src: withTests(t.start, t.tests), main: 'JTests' }; jobs[t.id + '-wrong'] = { src: withTests(fs.readFileSync(dir + '/Falsch.java', 'utf8'), t.tests), main: 'JTests' }; }
-    (t.schnipsel || []).forEach((s, i) => { jobs[`${t.id}-s${i}`] = { src: s.methode ? `class Main {\n${s.code}\npublic static void main(String[] a) { vorzeichen(1); } }` : `class Main { static void t() {\n${s.code}\n}\npublic static void main(String[] a) { t(); } }` }; }); }
+    (t.schnipsel || []).forEach((s, i) => { jobs[`${t.id}-s${i}`] = { src: (t.klassen ? t.klassen + '\n' : '') + (s.methode ? `class Main {\n${s.code}\npublic static void main(String[] a) { vorzeichen(1); } }` : `class Main { static void t() {\n${s.code}\n}\npublic static void main(String[] a) { t(); } }`) }; }); }
 }
 const res = await jvm(jobs, 'content');
 for (const [info, d] of Object.entries(data)) for (const l of d.lernen) test(`${l.id}: every example prints what the lesson says`, () => {

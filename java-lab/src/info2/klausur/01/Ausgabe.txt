@@ -1,0 +1,12 @@
+Kuchen:Natur Torte:Mohn/3
+Torte:Natur/2 3
+KT true
+Zitrone true
+Zitrone Neu
+[7, 5, 3]
+4 true
+CA2
+true false 2
+5 2 null
+-1 3 12
+a!-1fe

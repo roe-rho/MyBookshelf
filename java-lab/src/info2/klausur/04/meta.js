@@ -1,0 +1,30 @@
+export default {
+  art: 'code', titel: { de: 'Datenstrukturen: Kassenband und Statistik', en: 'Data structures: checkout belt and statistics' }, thema: { de: 'Verkettete Liste, HashMap', en: 'Linked list, HashMap' }, minuten: 25, punkte: 20,
+  text: {
+    de: `<p><b>a) (10 Punkte)</b> Auf einem <code>Kassenband</code> liegen Waren als einfach verkettete Knoten. <code>add</code> und <code>toString</code> sind fertig. Es dürfen <b>keine neuen Knoten</b> entstehen.</p>
+<ul><li><code>storniere(ware)</code> (5 P.): entfernt das <b>letzte</b> Vorkommen der Ware und liefert, ob es eines gab.</li><li><code>teileNach(ware)</code> (5 P.): Hinter dem <b>ersten</b> Vorkommen wird getrennt. Alles dahinter wird vom Band genommen und als neues <code>Kassenband</code> geliefert. Fehlt die Ware, bleibt das Band gleich und das Ergebnis ist leer.</li></ul>
+<p><b>b) (10 Punkte)</b> Schreiben Sie in der Klasse <code>Statistik</code>:</p>
+<ul><li><code>haeufigste(ArrayList&lt;String&gt; waren)</code> (5 P.): die Ware, die am öftesten vorkommt. Bei Gleichstand die, die <b>zuerst</b> in der Liste steht. Leere Liste: <code>null</code>.</li><li><code>nachLaenge(ArrayList&lt;String&gt; waren)</code> (5 P.): <code>HashMap</code> von der Wortlänge zur Liste aller <b>verschiedenen</b> Waren mit dieser Länge, in der Reihenfolge des ersten Auftretens.</li></ul>`,
+    en: `<p><b>a) (10 points)</b> Goods lie on a <code>Kassenband</code> (checkout belt) as singly linked nodes. <code>add</code> and <code>toString</code> are finished. <b>No new nodes</b> may be created.</p>
+<ul><li><code>storniere(ware)</code> (5 pts): removes the <b>last</b> occurrence of the item and returns whether there was one.</li><li><code>teileNach(ware)</code> (5 pts): the belt is cut behind the <b>first</b> occurrence. Everything behind it is taken off the belt and returned as a new <code>Kassenband</code>. If the item is missing, the belt stays the same and the result is empty.</li></ul>
+<p><b>b) (10 points)</b> Write in the class <code>Statistik</code>:</p>
+<ul><li><code>haeufigste(ArrayList&lt;String&gt; waren)</code> (5 pts): the item that occurs most often. For ties the one that comes <b>first</b> in the list. Empty list: <code>null</code>.</li><li><code>nachLaenge(ArrayList&lt;String&gt; waren)</code> (5 pts): a <code>HashMap</code> from word length to the list of all <b>different</b> items of that length, in the order of first appearance.</li></ul>` },
+  hinweise: [
+    { de: 'a) Beim Entfernen zählt der Vorgänger. Für das <b>letzte</b> Vorkommen müssen Sie bis zum Ende laufen und sich unterwegs die beste Stelle merken.', en: 'a) For removing, the predecessor counts. For the <b>last</b> occurrence you have to walk to the end and remember the best place on the way.' },
+    { de: 'a) Beim Teilen: neues Band anlegen, dessen Kopf auf den Rest setzen, <b>danach</b> die Verbindung auf <code>null</code> setzen. b) Zählen Sie mit einer <code>HashMap&lt;String, Integer&gt;</code>.', en: 'a) For cutting: create a new belt, set its head to the rest, and only <b>then</b> set the link to <code>null</code>. b) Count with a <code>HashMap&lt;String, Integer&gt;</code>.' },
+    { de: 'b) Suchen Sie das Maximum nicht über <code>keySet()</code> (keine feste Reihenfolge), sondern über die ursprüngliche Liste mit echtem <code>&gt;</code>. Bei <code>nachLaenge</code> eine neue Liste nur anlegen, wenn der Schlüssel fehlt.', en: 'b) Do not look for the maximum via <code>keySet()</code> (no fixed order) but via the original list with a strict <code>&gt;</code>. In <code>nachLaenge</code> only create a new list if the key is missing.' }],
+  verbote: [{ muster: '\\bnew\\s+Knoten\\b|\\bArrayList\\b', in: ['storniere', 'teileNach'], de: 'a) Keine neuen Knoten und keine ArrayList.', en: 'a) No new nodes and no ArrayList.' }],
+  erkl: [
+    { de: 'Jeder neue Treffer überschreibt den alten. Am Ende steht das letzte Vorkommen fest, samt Vorgänger.', en: 'Each new hit overwrites the old one. In the end the last occurrence is fixed, together with its predecessor.' },
+    { de: 'Sonderfall Anfang: Es gibt keinen Vorgänger, also rückt der Kopf weiter.', en: 'Special case at the start: there is no predecessor, so the head moves on.' },
+    { de: 'Zuerst den Rest an das neue Band hängen. <code>rest.kopf</code> ist trotz <code>private</code> erlaubt: gleiche Klasse.', en: 'First attach the rest to the new belt. <code>rest.kopf</code> is allowed despite <code>private</code>: same class.' },
+    { de: 'Erst danach trennen, sonst wäre der Rest verloren.', en: 'Only then cut, otherwise the rest would be lost.' },
+    { de: '<code>put</code> ersetzt den alten Zähler durch einen um 1 größeren.', en: '<code>put</code> replaces the old counter by one that is larger by 1.' },
+    { de: 'Die Liste hat eine feste Reihenfolge, die <code>HashMap</code> nicht.', en: 'The list has a fixed order, the <code>HashMap</code> does not.' },
+    { de: 'Echtes <code>&gt;</code>: Bei Gleichstand gewinnt die frühere Ware.', en: 'Strict <code>&gt;</code>: for ties the earlier item wins.' },
+    { de: 'Nur beim ersten Wort dieser Länge. Sonst würde die Gruppe jedes Mal geleert.', en: 'Only for the first word of this length. Otherwise the group would be emptied every time.' },
+    { de: '<code>get</code> lieferte die Liste selbst, deshalb wirkt <code>add</code> direkt in der <code>HashMap</code>.', en: '<code>get</code> returned the list itself, so <code>add</code> takes effect directly in the <code>HashMap</code>.' }],
+  komplex: { de: 'a) je ein Durchlauf. b) <code>haeufigste</code>: zwei Durchläufe. <code>nachLaenge</code>: ein Durchlauf, dazu die Suche in der passenden Gruppe.', en: 'a) one pass each. b) <code>haeufigste</code>: two passes. <code>nachLaenge</code>: one pass plus the search in the matching group.' },
+  fallen: [
+    { de: '<code>anzahl.get(w) == anzahl.get(beste)</code> vergleicht zwei <code>Integer</code>-Objekte mit <code>==</code>. Bei großen Zahlen geht das schief.', en: '<code>anzahl.get(w) == anzahl.get(beste)</code> compares two <code>Integer</code> objects with <code>==</code>. This goes wrong for large numbers.' }]
+};

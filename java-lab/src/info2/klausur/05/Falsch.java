@@ -1,0 +1,6 @@
+import java.util.*;
+class KursException extends Exception { KursException(String t) { super(t); } }
+class Kurs implements Comparable<Kurs> { String n; int p; ArrayList<String> t = new ArrayList<>(); ArrayDeque<String> w = new ArrayDeque<>(); Kurs(String n, int p) { this.n = n; this.p = p; }
+ boolean anmelden(String x) throws KursException { if (t.contains(x)) throw new KursException("Doppelt: " + x); if (t.size() < p) { t.add(x); return true; } w.offerFirst(x); return false; }
+ String abmelden(String x) throws KursException { if (!t.remove(x)) throw new KursException("Nicht dabei: " + x); String y = w.pollFirst(); t.add(y); return y; } public int compareTo(Kurs o) { return n.compareTo(o.n); } public String toString() { return n + " " + t.size() + "/" + p + " +" + w.size(); } }
+class Kursbuch { HashMap<String, Kurs> k = new HashMap<>(); void neu(String n, int p) { k.put(n, new Kurs(n, p)); } int verarbeite(String[] z) { int f = 0; try { for (String s : z) { String[] t = s.split(";"); if (t[0].equals("+")) k.get(t[1]).anmelden(t[2]); else k.get(t[1]).abmelden(t[2]); } } catch (Exception e) { f++; } return f; } ArrayList<Kurs> uebersicht() { ArrayList<Kurs> l = new ArrayList<>(); for (String n : k.keySet()) l.add(k.get(n)); Collections.sort(l); return l; } }

@@ -14,7 +14,7 @@
         "minuten": { "type": "integer", "minimum": 5 }, "punkte": { "type": "integer", "minimum": 1 }, "punkteCode": { "type": "integer" },
         "hinweise": { "type": "array", "items": { "$ref": "#/definitions/text" }, "minItems": 3, "maxItems": 3 },
         "verbote": { "type": "array", "items": { "$ref": "#/definitions/ban" } },
-        "start": { "type": "string", "minLength": 20 }, "loesung": { "type": "string" }, "tests": { "type": "string" }, "anzahlTests": { "type": "integer", "minimum": 5 },
+        "start": { "type": "string", "minLength": 20 }, "loesung": { "type": "string" }, "klassen": { "type": "string", "minLength": 20 }, "tests": { "type": "string" }, "anzahlTests": { "type": "integer", "minimum": 5 },
         "erkl": { "type": "array", "items": { "$ref": "#/definitions/explained" }, "minItems": 5 },
         "komplex": { "$ref": "#/definitions/text" }, "fallen": { "type": "array", "items": { "$ref": "#/definitions/text" }, "minItems": 1 },
         "zeilen": { "type": "array", "minItems": 5, "items": { "type": "object", "required": ["antwort", "de", "en"], "additionalProperties": false, "properties": { "antwort": { "type": "string" }, "de": { "type": "string" }, "en": { "type": "string" } } } },

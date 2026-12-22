@@ -1,0 +1,6 @@
+import java.util.*;
+class Kassenband { private class K { String w; K n; K(String w) { this.w = w; } } private K kopf; void add(String w) { K x = new K(w); if (kopf == null) { kopf = x; return; } K k = kopf; while (k.n != null) k = k.n; k.n = x; }
+ boolean storniere(String w) { K v = null; for (K k = kopf; k != null; k = k.n) { if (k.w.equals(w)) { if (v == null) kopf = k.n; else v.n = k.n; return true; } v = k; } return false; }
+ Kassenband teileNach(String w) { Kassenband r = new Kassenband(); for (K k = kopf; k != null; k = k.n) if (k.w.equals(w)) { r.kopf = k.n; return r; } return r; } public String toString() { String s = ""; for (K k = kopf; k != null; k = k.n) s += k.w + " > "; return s + "Ende"; } }
+class Statistik { static String haeufigste(ArrayList<String> l) { HashMap<String, Integer> m = new HashMap<>(); for (String w : l) m.put(w, m.containsKey(w) ? m.get(w) + 1 : 1); String b = null; for (String w : l) if (b == null || m.get(w) >= m.get(b)) b = w; return b; }
+ static HashMap<Integer, ArrayList<String>> nachLaenge(ArrayList<String> l) { HashMap<Integer, ArrayList<String>> g = new HashMap<>(); for (String w : l) { g.put(w.length(), new ArrayList<>()); g.get(w.length()).add(w); } return g; } }
