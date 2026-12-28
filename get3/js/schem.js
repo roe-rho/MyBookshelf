@@ -2,6 +2,22 @@
 // Spule als gefülltes Rechteck, Spannungsquelle als Kreis mit Strich in Leitungsrichtung).
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// Index-Schreibweise X_ab in SVG-Text als tiefgestellter Teil (dy statt baseline-shift, damit Firefox mitmacht)
+const SUBRE = /_(\{[^}]*\}|[A-Za-z0-9,.']+)/g;
+export function sub(s) {
+  const t = esc(s);
+  let out = '', last = 0, m;
+  SUBRE.lastIndex = 0;
+  while ((m = SUBRE.exec(t))) {
+    out += (last && out.endsWith('</tspan>') ? `<tspan dy="-0.3em">${t.slice(last, m.index)}</tspan>` : t.slice(last, m.index));
+    out += `<tspan dy="0.3em" font-size="74%">${m[1].replace(/^\{|\}$/g, '')}</tspan>`;
+    last = SUBRE.lastIndex;
+  }
+  if (!last) return t;
+  return out + `<tspan dy="-0.3em">${t.slice(last) || '\u200b'}</tspan>`;
+}
+// dasselbe für HTML-Beschriftungen (Legenden)
+export const hsub = (s) => esc(s).replace(SUBRE, (_, g) => `<sub>${g.replace(/^\{|\}$/g, '')}</sub>`);
 
 // Formelzeichen mit Index: lab('u','C') -> u_C kursiv mit tiefgestelltem Index
 export function lab(x, y, main, sub = '', o = {}) {
@@ -15,7 +31,7 @@ export function lab(x, y, main, sub = '', o = {}) {
   return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}"><tspan${it}>${esc(main)}</tspan>${subT}${extra}</text>`;
 }
 export const txt = (x, y, s, o = {}) =>
-  `<text x="${x}" y="${y}" text-anchor="${o.anchor || 'middle'}" class="${o.cls || 'vl'}">${esc(s)}</text>`;
+  `<text x="${x}" y="${y}" text-anchor="${o.anchor || 'middle'}" class="${o.cls || 'vl'}">${sub(s)}</text>`;
 
 export const W = (...pts) => `<polyline class="w" points="${pts.map((p) => p.join(',')).join(' ')}"/>`;
 export const dot = (x, y) => `<circle class="dot" cx="${x}" cy="${y}" r="3"/>`;

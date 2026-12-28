@@ -9,6 +9,8 @@ import { mountLine } from './linesim.js';
 import { plot } from './plot.js';
 import { parseNum, fmt } from './core.js';
 import { esc } from './schem.js';
+import { EX_TOPICS, EXAMPLE, topicOf } from './examples.js';
+import { mountPlayer, playerHTML, prose } from './player.js';
 
 const main = document.getElementById('main');
 const K = (s, d = false) => window.katex.renderToString(s, { throwOnError: false, displayMode: d });
@@ -165,6 +167,7 @@ const views = {
       <p class="prog">Dein Stand: <b>${done}</b> von ${tot} Punkten <span class="bar"><span style="width:${(100 * done) / tot}%"></span></span></p></header>
       <div class="cards">
         <a class="card" href="#/lernen"><h3>Lernen</h3><p>${LESSONS.length} Einheiten Schritt für Schritt, jede mit Rechenbeispiel, typischem Klausurfehler und Abkürzung.</p></a>
+        <a class="card" href="#/beispiele"><h3>Beispiele Schritt für Schritt</h3><p>21 Klausuraufgaben, 3 pro Thema, durchgerechnet. Jeder Schritt markiert im Bild, worum es geht. Mit Auto-Modus.</p></a>
         <a class="card" href="#/sim"><h3>Simulator</h3><p>Schalter anklicken, Widerstände ziehen, Strom fließen sehen. τ, Tangente und 63-%-Marke laufen mit.</p></a>
         <a class="card" href="#/aufgaben"><h3>Aufgaben</h3><p>20 Aufgaben im Stil der Altklausuren, mit Eingabeprüfung und Lösung Schritt für Schritt.</p></a>
         <a class="card" href="#/klausur"><h3>Probeklausuren</h3><p>Zwei Klausuren im echten Aufbau, druckbar, mit Musterlösung.</p></a>
@@ -179,23 +182,39 @@ const views = {
       </tbody></table><p class="mut">90 Minuten, 90 Punkte. Ausgewertet aus den sieben Altklausuren WS 2023/24 bis SS 2026.</p></section>`;
   },
   lernen() {
-    return `<h1>Lernen</h1><p class="lead">Von oben nach unten durcharbeiten. Die ersten sieben Einheiten sind Klausuraufgabe 2.</p>
-      <ol class="llist">${LESSONS.map((l) => `<li><a href="#/lern/${l.id}"><b>${esc(l.title)}</b><span class="mut">${esc(l.short)}</span></a></li>`).join('')}</ol>`;
+    return `<h1>Lernen</h1><p class="lead">Von oben nach unten durcharbeiten. Die ersten sieben Einheiten sind Klausuraufgabe 2. Jede Einheit nennt die Folien der Vorlesung, auf die sie sich bezieht, und verlinkt die durchgerechneten Beispiele dazu.</p>
+      <ol class="llist">${LESSONS.map((l) => `<li><a href="#/lern/${l.id}"><b>${esc(l.title)}</b><span class="mut">${prose(esc(l.short))}</span>${l.src ? `<span class="lref">${esc(l.src)}</span>` : ''}</a></li>`).join('')}</ol>`;
   },
   lern(id) {
     const l = LESSON[id];
     if (!l) return views.lernen();
     const i = LESSONS.indexOf(l);
     const vids = VIDEOS.filter((g) => g.lesson === l.id).flatMap((g) => g.items);
-    return `<article class="paper lesson"><p class="kicker">Einheit ${i + 1} von ${LESSONS.length}</p><h1>${esc(l.title)}</h1>
+    return `<article class="paper lesson"><p class="kicker">Einheit ${i + 1} von ${LESSONS.length}${l.src ? ` · Vorlesung: ${esc(l.src)}` : ''}</p><h1>${esc(l.title)}</h1>
       ${l.body}
       <aside class="box err"><h4>Typischer Klausurfehler</h4><p>${l.mistake}</p></aside>
       <aside class="box tip"><h4>Abkürzung</h4><p>${l.tip}</p></aside>
       ${l.embed === 'line' ? '<h2>Selbst ausprobieren</h2><div class="embed" id="embed"></div>' : ''}
+      ${exLinks(l.id)}
       <div class="links">${l.sim ? `<a class="btn" href="#/sim/${l.sim}">Im Simulator ausprobieren</a>` : ''}
         ${l.tasks.map((t) => `<a class="btn ghost" href="#/aufgabe/${t}">Aufgabe ${TASK[t].nr}: ${esc(TASK[t].title)}</a>`).join('')}</div>
       ${vids.length ? `<h3>Passende Videos</h3>${videoCards(vids)}` : ''}
       <nav class="pn">${i > 0 ? `<a href="#/lern/${LESSONS[i - 1].id}">← ${esc(LESSONS[i - 1].title)}</a>` : '<span></span>'}${i < LESSONS.length - 1 ? `<a href="#/lern/${LESSONS[i + 1].id}">${esc(LESSONS[i + 1].title)} →</a>` : ''}</nav></article>`;
+  },
+  beispiele() {
+    return `<h1>Beispiele Schritt für Schritt</h1><p class="lead">Drei durchgerechnete Aufgaben pro Klausurthema, neu geschrieben im Stil der Altklausuren. <b>Weiter</b> deckt den nächsten Schritt auf und markiert im Bild die passende Stelle (Periode, Fläche, Masche, Zeiger, Punkt auf der Kurve). <b>Auto</b> spielt alles ab, Pause hält an.</p>
+      ${EX_TOPICS.map((t) => `<h2>${esc(t.label)} <span class="mut small">· ${esc(t.exam)} · Vorlesung ${esc(t.lec)}</span></h2>
+      <ol class="exlist">${t.list.map((e, i) => `<li><a href="#/beispiel/${e.id}"><span class="nr">${i + 1}</span><b>${prose(esc(e.title))}</b><span class="mut">${e.steps.length} Schritte</span></a></li>`).join('')}</ol>`).join('')}`;
+  },
+  beispiel(id) {
+    const e = EXAMPLE[id];
+    if (!e) return views.beispiele();
+    const t = topicOf(e);
+    const i = t.list.indexOf(e);
+    const all = EX_TOPICS.flatMap((x) => x.list);
+    const j = all.indexOf(e);
+    return playerHTML(e, t.label, i + 1) +
+      `<nav class="pn">${j > 0 ? `<a href="#/beispiel/${all[j - 1].id}">← ${esc(all[j - 1].title)}</a>` : '<span></span>'}${j < all.length - 1 ? `<a href="#/beispiel/${all[j + 1].id}">${esc(all[j + 1].title)} →</a>` : ''}</nav>`;
   },
   simlist() {
     return `<h1>Simulator</h1><p class="lead">Geschlossene Lösung (Matrix-Exponential, abschnittsweise). Die Tests vergleichen jede Kurve mit einem numerischen Runge-Kutta-Löser und mit den Formeln der Vorlesung.</p>
@@ -257,6 +276,11 @@ const views = {
   },
 };
 
+function exLinks(lessonId) {
+  const ts = EX_TOPICS.filter((t) => t.lessons.includes(lessonId));
+  if (!ts.length) return '';
+  return `<h3>Durchgerechnete Beispiele</h3><ul class="exl">${ts.flatMap((t) => t.list.map((e) => `<li><a href="#/beispiel/${e.id}">${esc(e.title)}</a> <span class="mut">(${esc(t.label)}, ${e.steps.length} Schritte)</span></li>`)).join('')}</ul>`;
+}
 function videoCards(items) {
   return `<div class="vids">${items.map((v) => `<div class="vid" data-id="${v.id}"><div class="vframe"><button type="button" class="btn vplay" data-v="${v.id}" aria-label="Video laden: ${esc(v.title)}">▶ Video laden</button></div>
     <h4>${esc(v.title)}</h4><p class="mut">${esc(v.ch)}</p><p>${esc(v.why)}</p><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">auf YouTube öffnen</a></div>`).join('')}</div>`;
@@ -268,7 +292,7 @@ function wireVideos(root) {
 }
 
 // ---------------------------------------------------------------- Router
-const TABS = [['', 'Start'], ['lernen', 'Lernen'], ['sim', 'Simulator'], ['aufgaben', 'Aufgaben'], ['klausur', 'Klausur'], ['tipps', 'Tipps'], ['videos', 'Videos']];
+const TABS = [['', 'Start'], ['lernen', 'Lernen'], ['beispiele', 'Beispiele'], ['sim', 'Simulator'], ['aufgaben', 'Aufgaben'], ['klausur', 'Klausur'], ['tipps', 'Tipps'], ['videos', 'Videos']];
 function route() {
   if (cleanup) { cleanup(); cleanup = null; }
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -277,6 +301,8 @@ function route() {
   if (!a) html = views.home();
   else if (a === 'lernen') html = views.lernen();
   else if (a === 'lern') { html = views.lern(b); tab = 'lernen'; }
+  else if (a === 'beispiele') html = views.beispiele();
+  else if (a === 'beispiel') { html = views.beispiel(b); tab = 'beispiele'; }
   else if (a === 'sim') html = b ? views.sim(b, c) : views.simlist();
   else if (a === 'aufgaben') html = views.aufgaben();
   else if (a === 'aufgabe') { html = views.aufgabe(b); tab = 'aufgaben'; }
@@ -286,7 +312,7 @@ function route() {
   else html = views.home();
   main.innerHTML = html;
   document.querySelectorAll('.reiter a').forEach((el) => el.classList.toggle('on', el.dataset.tab === tab));
-  const titles = { lernen: 'Lernen', lern: LESSON[b]?.title, sim: 'Simulator', aufgaben: 'Aufgaben', aufgabe: TASK[b] ? `Aufgabe ${TASK[b].nr}` : 'Aufgaben', klausur: 'Probeklausur', tipps: 'Tipps', videos: 'Videos' };
+  const titles = { beispiele: 'Beispiele', beispiel: EXAMPLE[b]?.title, lernen: 'Lernen', lern: LESSON[b]?.title, sim: 'Simulator', aufgaben: 'Aufgaben', aufgabe: TASK[b] ? `Aufgabe ${TASK[b].nr}` : 'Aufgaben', klausur: 'Probeklausur', tipps: 'Tipps', videos: 'Videos' };
   document.title = (a && titles[a] ? titles[a] + ' · ' : '') + 'GET 3 Schaltvorgänge';
   math(main);
   if (a === 'sim' && b) {
@@ -299,6 +325,7 @@ function route() {
   }
   if (a === 'lern' && LESSON[b]?.embed === 'line') cleanup = mountLine(document.getElementById('embed'));
   if (a === 'aufgabe' && TASK[b]) wireTask(main, TASK[b]);
+  if (a === 'beispiel' && EXAMPLE[b]) cleanup = mountPlayer(main.querySelector('.ex'), EXAMPLE[b], { math });
   wireVideos(main);
   if (!location.hash.includes('#keep')) window.scrollTo(0, 0);
   main.focus({ preventScroll: true });

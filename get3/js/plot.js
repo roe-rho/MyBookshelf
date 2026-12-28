@@ -1,6 +1,6 @@
 // Zeitdiagramm als SVG: Raster, Kurven, Marker (τ, Tangente, 63 %, Endwert), Cursor.
 import { fmt } from './core.js';
-import { esc } from './schem.js';
+import { esc, sub } from './schem.js';
 
 export function niceTicks(lo, hi, n = 5) {
   if (!(hi > lo)) { hi = lo + 1; }
@@ -61,12 +61,12 @@ export function plot({ W = 640, H = 230, t0, t1, series, marks = {}, unit, curso
   for (const h of marks.hlines || []) {
     const a = X(Math.max(t0, h.t0 ?? t0)), b = X(Math.min(t1, h.t1 ?? t1));
     if (b > a) body.push(`<line class="asym" x1="${a}" x2="${b}" y1="${Y(h.y)}" y2="${Y(h.y)}"/>` +
-      (h.label ? `<text class="mk" x="${b - 4}" y="${Y(h.y) - 5}" text-anchor="end">${esc(h.label)}</text>` : ''));
+      (h.label ? `<text class="mk" x="${b - 4}" y="${Y(h.y) - 5}" text-anchor="end">${sub(h.label)}</text>` : ''));
   }
   for (const v of marks.vlines || []) {
     if (v.t < t0 || v.t > t1) continue;
     body.push(`<line class="${v.cls || 'tau'}" x1="${X(v.t)}" x2="${X(v.t)}" y1="${m.t}" y2="${H - m.b}"/>` +
-      (v.label ? `<text class="mk${v.cls === 'evl' ? ' ev' : ''}" x="${X(v.t) + 4}" y="${v.cls === 'evl' ? H - m.b - 5 : m.t + 12}">${esc(v.label)}</text>` : ''));
+      (v.label ? `<text class="mk${v.cls === 'evl' ? ' ev' : ''}" x="${X(v.t) + 4}" y="${v.cls === 'evl' ? H - m.b - 5 : m.t + 12}">${sub(v.label)}</text>` : ''));
   }
   for (const l of marks.lines || []) body.push(`<line class="${l.cls || 'tang'}" x1="${X(l.t0)}" y1="${Y(l.y0)}" x2="${X(l.t1)}" y2="${Y(l.y1)}"/>`);
   for (const s of series) {
@@ -83,7 +83,7 @@ export function plot({ W = 640, H = 230, t0, t1, series, marks = {}, unit, curso
   for (const p of marks.dots || []) {
     if (p.t < t0 || p.t > t1) continue;
     body.push(`<circle class="mdot" cx="${X(p.t)}" cy="${Y(p.y)}" r="4"/>` +
-      (p.label ? `<text class="mk" x="${X(p.t) + 7}" y="${Y(p.y) + 14}">${esc(p.label)}</text>` : ''));
+      (p.label ? `<text class="mk" x="${X(p.t) + 7}" y="${Y(p.y) + 14}">${sub(p.label)}</text>` : ''));
   }
   if (cursor !== null && cursor >= t0 && cursor <= t1) body.push(`<line class="cur" x1="${X(cursor)}" x2="${X(cursor)}" y1="${m.t}" y2="${H - m.b}"/>`);
   const svgStr = `<svg class="plot" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${clip}${g.join('')}<g clip-path="url(#pc${plot.n})">${body.join('')}</g></svg>`;
