@@ -4,10 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>C-Lab — Grundlagen der Informatik (GIT)</title>
-    <script type="module" crossorigin src="./app.js"></script>
-    <link rel="stylesheet" crossorigin href="./app.css">
+    <link rel="stylesheet" href="app.css">
   </head>
   <body>
     <div id="root"></div>
+    <noscript><p style="font:16px Segoe UI,Arial,sans-serif;padding:2rem">Please enable JavaScript to use this app.</p></noscript>
+    <script>
+      // shows a readable message instead of a blank page if the app cannot start
+      (function () {
+        function show(msg) {
+          var r = document.getElementById("root");
+          if (!r || r.childElementCount) return;
+          r.innerHTML = '<div style="font:15px Segoe UI,Arial,sans-serif;max-width:640px;margin:4rem auto;padding:1.5rem;border:1px solid #ffc9c9;background:#fff5f5;border-radius:10px">' +
+            '<h2 style="margin-top:0">The app could not start</h2><p>' + msg + '</p>' +
+            '<p>Make sure the whole <b>app</b> folder was copied (index.html, app.js and app.css), then open <b>app/index.html</b> in Edge, Chrome or Firefox.</p></div>';
+        }
+        window.addEventListener("error", function (e) {
+          show(e && e.message ? "Error: " + String(e.message).replace(/</g, "&lt;") : "A file failed to load.");
+        }, true);
+        window.addEventListener("load", function () {
+          setTimeout(function () { show("app.js did not load."); }, 1500);
+        });
+      })();
+    </script>
+    <script src="app.js"></script>
   </body>
 </html>
