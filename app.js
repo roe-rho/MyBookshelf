@@ -3,6 +3,7 @@
   'use strict';
 
   const ART = window.ShelfArt;
+  const AGE = window.ShelfAging;
   const STORE_KEY = 'bookshelf.layout.v1';
   const MOVED_LINKS = {
     'https://roe-rho.github.io/schaltungstechnik-lab/': 'https://roe-rho.github.io/SchaltungsSim/',
@@ -60,7 +61,7 @@
         title: o.title.trim(), url, color: o.color.toLowerCase(),
         h: isNum(o.h, 18, 25) ? o.h : 23,
         pattern: Number.isInteger(o.pattern) && o.pattern >= 0 && o.pattern <= 2 ? o.pattern : 0
-      });
+      }, o.flat === true ? { flat: true } : {}, isNum(o.touched, 0, 8.64e15) ? { touched: o.touched } : {});
     }
     if (o.type === 'frame') {
       const hasSrc = typeof o.src === 'string';
@@ -92,6 +93,14 @@
   let items = [];
   let updatedAt = 0;          // time of the last change made by the user (ms); 0 = never changed
   let onUserChange = () => {}; // set by the sync code
+  let onAging = () => {};      // same, for dust and vine changes
+  let ivy = { grown: 0, since: Date.now() }; // vine growth, see aging.js
+
+  // Books saved before dust existed count as touched when the shelf was last changed.
+  function stampBooks(list, when) {
+    list.forEach((it) => { if (it.type === 'book' && it.touched == null) it.touched = when || Date.now(); });
+    return list;
+  }
 
   function load() {
     try {
@@ -100,11 +109,13 @@
         const parsed = JSON.parse(raw);
         const v = validateLayout(parsed);
         updatedAt = Number(parsed && parsed.updatedAt) || 0;
+        ivy = AGE.readIvy(parsed.ivy, updatedAt || Date.now());
+        stampBooks(v, updatedAt);
         resolveAll(v);
         return v;
       }
     } catch (e) { console.warn('Stored layout ignored:', e.message); }
-    const s = starter();
+    const s = stampBooks(starter());
     resolveAll(s);
     return s;
   }
@@ -113,7 +124,7 @@
   function save(touch) {
     const stamp = touch ? Date.now() : updatedAt;
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ app: 'bookshelf', version: 1, updatedAt: stamp, items }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ app: 'bookshelf', version: 1, updatedAt: stamp, ivy, items }));
       updatedAt = stamp;
       if (touch) onUserChange();
       return true;
@@ -197,7 +208,10 @@
   }
 
   function dims(it) {
-    if (it.type === 'book') return { w: bookLayout(it.title, it.h).w, h: it.h };
+    if (it.type === 'book') {
+      const thick = bookLayout(it.title, it.h).w;
+      return it.flat ? { w: it.h, h: thick } : { w: thick, h: it.h };
+    }
     if (it.type === 'frame') return frameDims(it);
     const d = ART.decor[it.kind];
     return { w: d.w, h: d.h };
@@ -276,6 +290,7 @@
       if (!spot) return;
       it.shelf = spot.shelf; it.x = spot.x;
       items.push(it);
+      stampBooks([it]);
       resolveShelf(it.shelf);
       changed = true;
     });
@@ -288,7 +303,16 @@
   const stage = document.getElementById('stage');
   const shelvesEl = document.getElementById('shelves');
   const boardsEl = document.getElementById('boards');
-  document.getElementById('ivy').innerHTML = ART.ivySVG();
+  const ivyEl = document.getElementById('ivy');
+  const trimBtn = document.getElementById('trimBtn');
+  let ivyDrawn = null;
+  function renderIvy() {
+    const grown = AGE.grownDays(ivy, Date.now());
+    trimBtn.hidden = grown === 0;
+    if (ivyDrawn === grown || ivyEl.classList.contains('cut')) return;
+    ivyDrawn = grown;
+    ivyEl.innerHTML = ART.ivySVG(grown);
+  }
 
   SHELVES.forEach((y, i) => {
     const b = document.createElement('div');
@@ -319,9 +343,11 @@
       el.href = it.url;
       el.target = '_blank';
       el.rel = 'noopener';
-      el.className = `item book p${it.pattern}`;
-      el.setAttribute('aria-label', `${it.title} (opens in a new tab)`);
-      el.title = it.title;
+      el.className = `item book p${it.pattern}${it.flat ? ' flat' : ''}`;
+      const dust = AGE.dustLevel(it.touched, Date.now());
+      const days = Math.floor(AGE.daysSince(it.touched, Date.now()));
+      el.setAttribute('aria-label', `${it.title} (opens in a new tab)${dust ? `, dusty, not touched for ${days} days` : ''}`);
+      el.title = it.title + (dust ? `\nDusty: not touched for ${days} days` : '');
       el.style.setProperty('--c', it.color);
       el.style.setProperty('--t', textColorFor(it.color));
       const lay = bookLayout(it.title, it.h);
@@ -331,6 +357,14 @@
       t.style.fontSize = lay.fs + 'cqw';
       lay.lines.forEach((ln) => { const s = document.createElement('span'); s.textContent = ln; t.appendChild(s); });
       el.append(top, t, bot);
+      if (dust) {
+        const film = document.createElement('span');
+        film.className = `dust d${dust}`;
+        film.setAttribute('aria-hidden', 'true');
+        const seed = [...it.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) | 0, 7);
+        film.innerHTML = ART.dust(d.w, d.h, dust, seed) + (dust === 3 ? ART.cobweb() : '');
+        el.append(film);
+      }
     } else if (it.type === 'frame') {
       el = document.createElement('button');
       el.type = 'button';
@@ -363,6 +397,7 @@
 
   function render(focusId) {
     const active = focusId || (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id);
+    renderIvy();
     shelvesEl.textContent = '';
     SHELVES.forEach((y, s) => {
       const ul = document.createElement('ul');
@@ -413,6 +448,7 @@
     const ok = commit(() => {
       it.shelf = shelf;
       it.x = x;
+      if (it.type === 'book') it.touched = Date.now();
       if (!fits(shelf)) { toast(`No room on shelf ${shelf + 1}.`); return false; }
       resolveShelf(shelf);
       if (oldShelf !== shelf) resolveShelf(oldShelf);
@@ -448,6 +484,62 @@
     moveTo(id, s, it.x);
     render(id);
   }
+
+  // ---------- Dust, lying flat, vines ----------
+  // Opening a book wipes its dust. Noted at most once an hour so that opening does not upload every time.
+  function touchBook(id) {
+    const it = byId(id);
+    if (!it || it.type !== 'book' || Date.now() - it.touched < 3600000) return;
+    it.touched = Date.now();
+    save(false);
+    const el = elFor(id);
+    const film = el && el.querySelector('.dust');
+    if (film) {
+      film.classList.add('wiped');
+      setTimeout(() => film.remove(), 700);
+      el.title = it.title;
+      el.setAttribute('aria-label', `${it.title} (opens in a new tab)`);
+    }
+    onAging(false);
+  }
+
+  function toggleFlat(id) {
+    const it = byId(id);
+    let moved = false;
+    const ok = commit(() => {
+      if (it.flat) delete it.flat; else it.flat = true;
+      it.touched = Date.now();
+      if (!fits(it.shelf)) {
+        const from = it.shelf;
+        const spot = findSpotAnywhere(dims(it).w);
+        if (!spot) { toast('No shelf has room for a book lying flat.'); return false; }
+        it.shelf = spot.shelf; it.x = spot.x;
+        resolveShelf(from);
+        moved = true;
+      }
+      resolveShelf(it.shelf);
+    });
+    render(id);
+    if (!ok) return;
+    announce(`${it.title} is now ${it.flat ? 'lying flat' : 'standing'} on shelf ${it.shelf + 1}.`);
+    if (moved) {
+      toast(`Its shelf was too full, so it is now on shelf ${it.shelf + 1}.`);
+      elFor(id).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+
+  function trimVines() {
+    if (AGE.grownDays(ivy, Date.now()) === 0) return;
+    ivy = { grown: 0, since: Date.now() };
+    save(false);
+    ivyEl.classList.add('cut');
+    trimBtn.hidden = true;
+    moreBtn.focus({ preventScroll: true });
+    setTimeout(() => { ivyEl.classList.remove('cut'); renderIvy(); }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500);
+    announce('Vines trimmed.');
+    onAging(true);
+  }
+  trimBtn.addEventListener('click', trimVines);
 
   // ---------- Delete with undo ----------
   function removeItem(id) {
@@ -540,8 +632,12 @@
     if (!it) return;
     const el = elFor(id);
     const entries = [];
-    if (it.type === 'book') entries.push({ label: 'Open', shortcut: 'Enter', run: () => window.open(it.url, '_blank', 'noopener') });
+    if (it.type === 'book') entries.push({ label: 'Open', shortcut: 'Enter', run: () => { touchBook(id); window.open(it.url, '_blank', 'noopener'); } });
     if (it.type === 'frame') entries.push({ label: 'View photo', shortcut: 'Enter', run: () => viewFrame(it) });
+    if (it.type === 'book') {
+      if (AGE.dustLevel(it.touched, Date.now())) entries.push({ label: 'Wipe off the dust', run: () => touchBook(id) });
+      entries.push({ label: it.flat ? 'Stand up' : 'Lay flat', run: () => toggleFlat(id) });
+    }
     entries.push({ label: 'Edit…', run: () => openItemDialog(it) });
     entries.push('-');
     entries.push({ label: 'Move left', shortcut: 'Alt+←', run: () => nudge(id, -1) });
@@ -676,9 +772,16 @@
     if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; return; }
     const it = byId(el.dataset.id);
     if (!it) return;
-    if (it.type === 'frame') viewFrame(it);
+    if (it.type === 'book') touchBook(it.id);
+    else if (it.type === 'frame') viewFrame(it);
     else if (it.type === 'decor') itemMenu(it.id, e.detail === 0 ? null : { x: e.clientX, y: e.clientY });
   }, true);
+
+  // Opening in a background tab with the middle button counts too.
+  stage.addEventListener('auxclick', (e) => {
+    const el = e.target.closest('.book');
+    if (el && e.button === 1) touchBook(el.dataset.id);
+  });
 
   stage.addEventListener('contextmenu', (e) => {
     const el = e.target.closest('.item');
@@ -819,6 +922,7 @@
     if (it && it.type === 'book') {
       form.elements.title.value = it.title;
       form.elements.url.value = it.url;
+      form.elements.position.value = it.flat ? 'flat' : 'up';
       setColor(it.color);
     } else if (it && it.type === 'frame') {
       form.elements.caption.value = it.caption || '';
@@ -907,7 +1011,7 @@
       const safe = safeUrl(url);
       if (!title) { formError.textContent = 'Give the book a title.'; form.elements.title.focus(); return; }
       if (!safe) { formError.textContent = 'Enter a link that starts with https://'; form.elements.url.focus(); return; }
-      draft = { type: 'book', title, url: safe, color: chosenColor, h: editing ? editing.h : Math.round((20.5 + Math.random() * 4) * 10) / 10, pattern: editing ? editing.pattern : Math.floor(Math.random() * 3) };
+      draft = { type: 'book', title, url: safe, color: chosenColor, h: editing ? editing.h : Math.round((20.5 + Math.random() * 4) * 10) / 10, pattern: editing ? editing.pattern : Math.floor(Math.random() * 3), flat: form.elements.position.value === 'flat' ? true : undefined, touched: Date.now() };
     } else if (kind === 'frame') {
       const photo = pendingPhoto || (editing && !editing.src ? { src: null, ratio: editing.ratio } : null);
       if (!photo) { formError.textContent = 'Choose or drop a photo first.'; dropzone.focus(); return; }
@@ -968,7 +1072,7 @@
 
   // ---------- Export / import / reset ----------
   function exportLayout() {
-    const data = JSON.stringify({ app: 'bookshelf', version: 1, exportedAt: new Date().toISOString(), items }, null, 2);
+    const data = JSON.stringify({ app: 'bookshelf', version: 1, exportedAt: new Date().toISOString(), ivy, items }, null, 2);
     const blob = new Blob([data], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -987,10 +1091,12 @@
       const parsed = JSON.parse(await file.text());
       const next = validateLayout(parsed);
       if (!window.confirm(`Replace the current shelf with ${next.length} items from “${file.name}”?`)) return;
+      stampBooks(next);
       resolveAll(next);
-      const before = items;
+      const before = items, beforeIvy = ivy;
       items = next;
-      if (!save(true)) { items = before; toast('That layout is too big for browser storage.'); return; }
+      ivy = AGE.readIvy(parsed.ivy, Date.now());
+      if (!save(true)) { items = before; ivy = beforeIvy; toast('That layout is too big for browser storage.'); return; }
       render();
       toast(`Imported ${next.length} items.`);
     } catch (err) {
@@ -1000,7 +1106,8 @@
 
   function resetLayout() {
     if (!window.confirm('Reset to the starter shelf? Your added books and photos will be removed. Export first if you want to keep them.')) return;
-    items = starter();
+    items = stampBooks(starter());
+    ivy = { grown: 0, since: Date.now() };
     resolveAll(items);
     save(true);
     render();
@@ -1013,6 +1120,8 @@
     const r = moreBtn.getBoundingClientRect();
     moreBtn.setAttribute('aria-expanded', 'true');
     openMenu([
+      { label: 'Trim the vines', disabled: trimBtn.hidden, run: trimVines },
+      '-',
       { label: 'Export layout (JSON)', run: exportLayout },
       { label: 'Import layout…', run: () => importInput.click() },
       '-',
@@ -1082,7 +1191,8 @@
     const obj = JSON.parse(text);
     const list = validateLayout(obj);
     fixMovedLinks(list, false);
-    return { items: list, updatedAt: Number(obj.updatedAt) || 0 };
+    const when = Number(obj.updatedAt) || 0;
+    return { items: stampBooks(list, when), updatedAt: when, ivy: AGE.readIvy(obj.ivy, when || Date.now()) };
   }
 
   const busy = () => !!drag || dlg.open || !menu.hidden;
@@ -1098,17 +1208,30 @@
         if (key) schedulePush(0); else setSync('off');
         return;
       }
+      // Dust and vines are merged, not overwritten: opening a book on a device with an old copy of the
+      // shelf must never replace newer changes made on another device.
+      let news = false;
+      if (key && updatedAt) { // updatedAt 0 = still the starter shelf, which knows nothing
+        const mine = { items, ivy };
+        news = AGE.mergeAging(mine, remote);
+        ivy = mine.ivy;
+      }
       // Visitors always get the owner's online shelf back; their own moves are only temporary.
       if ((remote.updatedAt > updatedAt || !key) && !busy()) {
         items = remote.items;
+        ivy = remote.ivy;
         resolveAll(items);
         updatedAt = remote.updatedAt;
-        save(false);
-        render();
       } else if (remote.updatedAt < updatedAt && key) {
         schedulePush(0);
         return;
       }
+      if (key && remote.updatedAt === updatedAt) { // this device is up to date: note the visit
+        const now = AGE.visit(ivy, Date.now());
+        if (now !== ivy) { ivy = now; news = true; }
+      } else news = false;
+      if (!busy()) { save(false); render(); }
+      if (news) { schedulePush(0); return; }
       if (!pushing) setSync(key ? 'synced' : 'readonly');
     } catch (e) {
       if (!pushing) setSync(navigator.onLine === false ? 'offline' : 'error', 'Could not load the online shelf: ' + e.message);
@@ -1129,7 +1252,7 @@
     pushing = true;
     setSync('saving');
     try {
-      const body = JSON.stringify({ app: 'bookshelf', version: 1, updatedAt, items });
+      const body = JSON.stringify({ app: 'bookshelf', version: 1, updatedAt, ivy, items });
       for (let attempt = 0; attempt < 3; attempt++) {
         if (remoteSha === null) {
           const r0 = await fetch(fileUrl(), { headers: ghHeaders(), cache: 'no-store' });
@@ -1159,6 +1282,8 @@
   }
 
   let nudged = false;
+  // Load first (that merges and then uploads), see pull().
+  onAging = (tellVisitor) => { if (getKey()) pull(true); else if (tellVisitor) onUserChange(); };
   onUserChange = () => {
     if (getKey()) { schedulePush(); return; }
     // Not connected: say so once per visit, so a change is not mistaken for being online.
@@ -1228,7 +1353,7 @@
   pull(true);
 
   // Expose a tiny hook for automated checks.
-  window.__shelf = { get items() { return items; }, validateLayout, bookLayout, dims, STORE_KEY, syncNow: () => pull(true) };
+  window.__shelf = { get items() { return items; }, get ivy() { return ivy; }, validateLayout, bookLayout, dims, STORE_KEY, syncNow: () => pull(true) };
 
   render();
 })();

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="topbar">
@@ -36,6 +36,10 @@
       <div id="boards" aria-hidden="true"></div>
       <div id="shelves"></div>
       <div class="ivy" id="ivy" aria-hidden="true"></div>
+      <button type="button" id="trimBtn" class="btn trim" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6 20 18M8.6 16.4 20 6"/></svg>
+        <span>Trim vines</span>
+      </button>
     </div>
   </div>
 </main>
@@ -66,6 +70,12 @@
         <span id="colorLabel">Colour</span>
         <div class="swatches" id="swatches" role="group" aria-labelledby="colorLabel"></div>
       </div>
+      <label class="field">Position
+        <select name="position">
+          <option value="up" selected>Standing</option>
+          <option value="flat">Lying flat</option>
+        </select>
+      </label>
     </div>
 
     <div class="panel" data-panel="frame" hidden>
@@ -149,7 +159,8 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="toastAction" class="btn small" hidden></button></div>
 <div id="live" class="sr-only" aria-live="polite"></div>
 
-<script src="art.js"></script>
-<script src="app.js"></script>
+<script src="art.js?v=4"></script>
+<script src="aging.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

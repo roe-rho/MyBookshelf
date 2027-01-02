@@ -24,9 +24,11 @@
       `<path d="M0,-0.1 L0,-1.7" transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${f(s)})" stroke="rgba(200,230,170,.35)" stroke-width="0.12" fill="none"/>`;
   }
 
-  function ivySVG() {
+  // grown = days of untrimmed growth; 0 gives the normal ivy. The new part of each strand is its own
+  // group (.ivy-new) so it can fall off when trimmed.
+  function ivySVG(grown = 0) {
     const r = rng(7);
-    const back = [], stems = [], front = [];
+    const back = [], stems = [], front = [], fresh = [];
     const pick = () => IVY_GREENS[Math.floor(r() * IVY_GREENS.length)];
     const archPt = (t, off) => {
       const th = Math.PI + 0.1 + t * (Math.PI - 0.2);
@@ -58,19 +60,36 @@
       const phase = r() * 6, amp = 0.8 + r() * 1.2;
       let p = `M${f(x)},${f(y)}`;
       const steps = Math.round(len / 1.5);
+      const rn = rng(900 + si); // separate generator, so the normal ivy looks the same at any length
+      const longest = 148 + rn() * 32 - y;
+      const extra = grown > 0 ? Math.max(0, Math.round(Math.min(grown * 2.4 * (0.6 + rn() * 0.8), longest - len) / 1.5)) : 0;
+      const total = steps + extra;
       for (let s = 1; s <= steps; s++) {
         const yy = y + s * 1.5;
         const xx = x + Math.sin(s * 0.35 + phase) * amp;
         p += ` L${f(xx)},${f(yy)}`;
         const side = s % 2 ? 1 : -1;
-        const size = 1.35 - (s / steps) * 0.65;
+        const size = 1.35 - (s / total) * 0.65;
         const rot = 180 + side * (30 + r() * 35);
         front.push(leaf(xx + side * 0.25, yy, rot, size, pick()));
       }
       stems.push(`<path d="${p}" stroke="#3a5a2c" stroke-width="0.3" fill="none" stroke-linecap="round"/>`);
+      if (extra) {
+        const at = (s) => [x + Math.sin(s * 0.35 + phase) * amp, y + s * 1.5];
+        let q = `M${at(steps).map(f).join(',')}`, leaves = '';
+        for (let s = steps + 1; s <= total; s++) {
+          const [xx, yy] = at(s);
+          q += ` L${f(xx)},${f(yy)}`;
+          const side = s % 2 ? 1 : -1;
+          const young = total - s < 5; // the tip is light green
+          leaves += leaf(xx + side * 0.25, yy, 180 + side * (30 + rn() * 35), 1.35 - (s / total) * 0.65,
+            young ? '#8fbf6a' : IVY_GREENS[Math.floor(rn() * IVY_GREENS.length)]);
+        }
+        fresh.push(`<g class="ivy-new" style="--d:${f(rn() * 0.35)}s"><path d="${q}" stroke="#4f7a3a" stroke-width="0.3" fill="none" stroke-linecap="round"/>${leaves}</g>`);
+      }
     });
     return `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg" focusable="false">` +
-      `<g opacity=".92">${back.join('')}</g>${stems.join('')}<g>${front.join('')}</g></svg>`;
+      `<g opacity=".92">${back.join('')}</g>${stems.join('')}${fresh.join('')}<g>${front.join('')}</g></svg>`;
   }
 
   // ---------- Flowers ----------
@@ -348,7 +367,32 @@
     </svg>`;
   }
 
+  function cobweb() {
+    const rays = [[20, 1], [18, 8], [13, 14], [7, 18], [1, 20]];
+    const ring = (k) => 'M' + rays.map(([x, y], i) => i ? `Q${f(x * k * 0.82 + rays[i - 1][0] * k * 0.06)},${f(y * k * 0.82)} ${f(x * k)},${f(y * k)}` : `${f(x * k)},${f(y * k)}`).join(' ');
+    return `<svg class="cobweb" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" focusable="false"><g fill="none" stroke="#fff" stroke-width=".55" opacity=".8">` +
+      rays.map(([x, y]) => `<path d="M0,0 L${x},${y}"/>`).join('') + [0.35, 0.62, 0.9].map((k) => `<path d="${ring(k)}"/>`).join('') + '</g></svg>';
+  }
+
+  // Settled dust for a w x h spine: a soft uneven layer on the top edge and scattered specks, denser near the top.
+  function dust(w, h, level, seed) {
+    const r = rng(seed);
+    let specks = '';
+    for (let i = Math.round(w * h * 0.22 * level); i > 0; i--) {
+      const y = h * Math.pow(r(), 1.8);
+      specks += `<circle cx="${f(r() * w)}" cy="${f(y)}" r="${f(0.05 + r() * r() * 0.16)}" opacity="${f(0.25 + r() * 0.5)}"/>`;
+    }
+    const top = [0.35, 0.7, 1.15][level - 1];
+    let d = 'M0,0';
+    const n = Math.max(4, Math.round(w / 1.2));
+    for (let i = 0; i <= n; i++) d += ` L${f(w * i / n)},${f(top * (0.55 + r() * 0.9))}`;
+    return `<svg viewBox="0 0 ${f(w)} ${f(h)}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" focusable="false">` +
+      `<g fill="#e6dccd"><path d="${d} L${f(w)},0Z" opacity=".85"/>${specks}</g></svg>`;
+  }
+
   window.ShelfArt = {
+    cobweb,
+    dust,
     ivySVG,
     floralArt,
     decor: {
