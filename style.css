@@ -232,6 +232,9 @@ main { padding: 18px 12px 28px; }
 .book.flat .spine-title { inset: 0 2.6cqw; flex-direction: column; }
 .book.flat .spine-title span { writing-mode: horizontal-tb; }
 
+@media (hover: hover) { .book.flat:hover { --hy: 0px; filter: brightness(1.07); } }
+.book.stack-target { box-shadow: 0 0 0 .6cqw rgba(255, 214, 150, .95); z-index: 3; }
+
 /* Dust */
 .dust {
   position: absolute; inset: 0; pointer-events: none;

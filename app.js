@@ -4,6 +4,7 @@
 
   const ART = window.ShelfArt;
   const AGE = window.ShelfAging;
+  const PILE = window.ShelfPiles;
   const STORE_KEY = 'bookshelf.layout.v1';
   const MOVED_LINKS = {
     'https://roe-rho.github.io/schaltungstechnik-lab/': 'https://roe-rho.github.io/SchaltungsSim/',
@@ -61,7 +62,8 @@
         title: o.title.trim(), url, color: o.color.toLowerCase(),
         h: isNum(o.h, 18, 25) ? o.h : 23,
         pattern: Number.isInteger(o.pattern) && o.pattern >= 0 && o.pattern <= 2 ? o.pattern : 0
-      }, o.flat === true ? { flat: true } : {}, isNum(o.touched, 0, 8.64e15) ? { touched: o.touched } : {});
+      }, o.flat === true ? { flat: true } : {},
+      o.flat === true && isStr(o.on, 1, 64) && Number.isInteger(o.lvl) && o.lvl > 0 ? { on: o.on, lvl: o.lvl } : {}, isNum(o.touched, 0, 8.64e15) ? { touched: o.touched } : {});
     }
     if (o.type === 'frame') {
       const hasSrc = typeof o.src === 'string';
@@ -86,7 +88,7 @@
     const out = items.map(validateItem);
     const ids = new Set();
     out.forEach((it) => { if (ids.has(it.id)) throw new Error(`Duplicate id "${it.id}"`); ids.add(it.id); });
-    return out;
+    return PILE.normalize(out);
   }
 
   // ---------- State and persistence ----------
@@ -217,16 +219,21 @@
     return { w: d.w, h: d.h };
   }
 
+  // Width on the shelf: a pile is as wide as its widest book.
+  const footW = (it, list = items) => it.type === 'book' ? Math.max(...PILE.pileOf(list, it).map((b) => dims(b).w)) : dims(it).w;
+  const pileH = (books) => books.reduce((h, b) => h + dims(Object.assign({}, b, { flat: true })).h, 0);
+
   const gapBetween = (a, b) => (a.type === 'book' && b.type === 'book') ? 0.25 : 1.2;
 
+  // What stands on the shelf itself, left to right (a pile counts as its bottom book).
   function onShelf(s, list = items) {
-    return list.filter((it) => it.shelf === s).sort((a, b) => a.x - b.x);
+    return list.filter((it) => it.shelf === s && !it.on).sort((a, b) => a.x - b.x);
   }
 
   function fits(s, list = items) {
     const row = onShelf(s, list);
     let total = 0;
-    row.forEach((it, i) => { total += dims(it).w + (i ? gapBetween(row[i - 1], it) : 0); });
+    row.forEach((it, i) => { total += footW(it, list) + (i ? gapBetween(row[i - 1], it) : 0); });
     return total <= R - L + 0.001;
   }
 
@@ -237,16 +244,16 @@
     row.forEach((it, i) => {
       if (i) pos += gapBetween(row[i - 1], it);
       it.x = Math.max(it.x, pos);
-      pos = it.x + dims(it).w;
+      pos = it.x + footW(it, list);
     });
     let limit = R;
     for (let i = row.length - 1; i >= 0; i--) {
       const it = row[i];
-      const w = dims(it).w;
+      const w = footW(it, list);
       it.x = Math.min(it.x, limit - w);
       limit = it.x - (i ? gapBetween(row[i - 1], it) : 0);
     }
-    row.forEach((it) => { it.x = Math.round(Math.max(0, Math.min(100, it.x)) * 100) / 100; });
+    row.forEach((it) => { it.x = Math.round(Math.max(0, Math.min(100, it.x)) * 100) / 100; if (it.type === 'book') PILE.setPile(PILE.pileOf(list, it), s, it.x); });
   }
   function resolveAll(list) { for (let s = 0; s < SHELVES.length; s++) resolveShelf(s, list); }
 
@@ -256,7 +263,7 @@
     let start = L;
     for (const it of row) {
       if (it.x - start >= w + 1.2) return start + (start === L ? 0 : 1.2);
-      start = it.x + dims(it).w;
+      start = it.x + footW(it);
     }
     if (R - start >= w + (row.length ? 1.2 : 0)) return start + (row.length ? 1.2 : 0);
     return null;
@@ -389,7 +396,16 @@
     }
     el.draggable = false;
     el.dataset.id = it.id;
-    el.style.left = it.x + 'cqw';
+    let left = it.x;
+    if (it.type === 'book' && it.flat) {
+      const pile = PILE.pileOf(items, it);
+      if (pile.length > 1) { // centred on the pile, a little untidy
+        const slack = footW(it) - d.w;
+        left += slack * (0.5 + 0.35 * Math.sin(it.id.length * 7 + it.id.charCodeAt(it.id.length - 1)));
+        el.style.bottom = pileH(pile.slice(0, pile.indexOf(it))) + 'cqw';
+      }
+    }
+    el.style.left = left + 'cqw';
     el.style.width = d.w + 'cqw';
     el.style.height = d.h + 'cqw';
     return el;
@@ -405,7 +421,7 @@
       ul.dataset.shelf = s;
       ul.style.top = (y - BAND) + 'cqw';
       ul.setAttribute('aria-label', `Shelf ${s + 1}`);
-      onShelf(s).forEach((it) => {
+      onShelf(s).flatMap((it) => it.type === 'book' ? PILE.pileOf(items, it) : [it]).forEach((it) => {
         const li = document.createElement('li');
         li.appendChild(buildItem(it));
         ul.appendChild(li);
@@ -446,6 +462,7 @@
     if (!it) return false;
     const oldShelf = it.shelf, oldX = it.x;
     const ok = commit(() => {
+      if (it.on) PILE.detach(items, it); // the bottom book takes its pile along, any other book comes alone
       it.shelf = shelf;
       it.x = x;
       if (it.type === 'book') it.touched = Date.now();
@@ -459,16 +476,16 @@
   }
 
   function nudge(id, dir) {
-    const it = byId(id);
+    const it = byId(byId(id).on || id);
     const row = onShelf(it.shelf);
     const idx = row.indexOf(it);
     const nb = row[idx + dir];
-    const w = dims(it).w;
+    const w = footW(it);
     commit(() => {
       const target = it.x + dir * 4;
-      if (nb && (dir < 0 ? target < nb.x + dims(nb).w : target + w > nb.x)) {
+      if (nb && (dir < 0 ? target < nb.x + footW(nb) : target + w > nb.x)) {
         if (dir < 0) { const nx = nb.x; it.x = nx; nb.x = nx + w + gapBetween(it, nb); }
-        else { const ix = it.x; nb.x = ix; it.x = ix + dims(nb).w + gapBetween(nb, it); }
+        else { const ix = it.x; nb.x = ix; it.x = ix + footW(nb) + gapBetween(nb, it); }
       } else {
         it.x = Math.max(L, Math.min(R - w, target));
       }
@@ -507,7 +524,7 @@
     const it = byId(id);
     let moved = false;
     const ok = commit(() => {
-      if (it.flat) delete it.flat; else it.flat = true;
+      if (it.flat) { PILE.detach(items, it); delete it.flat; } else it.flat = true;
       it.touched = Date.now();
       if (!fits(it.shelf)) {
         const from = it.shelf;
@@ -528,6 +545,52 @@
     }
   }
 
+  // ---------- Piles ----------
+  const canStack = (books, target) => pileH(PILE.pileOf(items, target).filter((b) => !books.includes(b)).concat(books)) <= BAND;
+
+  // Book(s) that move when this one is picked up: the bottom book takes its whole pile along.
+  const carried = (it) => it.type === 'book' && !it.on ? PILE.pileOf(items, it) : [it];
+
+  function stackOn(id, targetId, at) {
+    const it = byId(id), target = byId(targetId);
+    const ok = commit(() => {
+      const books = carried(it), from = it.shelf;
+      if (!canStack(books, target)) { toast('That pile is already as high as the shelf allows.'); return false; }
+      if (it.on) PILE.detach(items, it);
+      PILE.stack(items, books, target === it ? byId(targetId) : target, at);
+      it.touched = Date.now();
+      if (!fits(target.shelf)) { toast(`No room on shelf ${target.shelf + 1}.`); return false; }
+      resolveShelf(target.shelf);
+      if (from !== target.shelf) resolveShelf(from);
+    });
+    render(id);
+    if (ok) announce(`${it.title} put on the pile with ${target.title}.`);
+  }
+
+  function takeOff(id) {
+    const it = byId(id);
+    commit(() => {
+      const from = it.shelf;
+      PILE.detach(items, it);
+      if (!fits(from)) {
+        const spot = findSpotAnywhere(dims(it).w);
+        if (!spot) { toast('No shelf has room for this book on its own.'); return false; }
+        it.shelf = spot.shelf; it.x = spot.x;
+        resolveShelf(it.shelf);
+        toast(`Its shelf was too full, so it is now on shelf ${it.shelf + 1}.`);
+      }
+      resolveShelf(from);
+    });
+    render(id);
+  }
+
+  // The flat book or pile closest to this book that still has room, for the menu.
+  function nearestPile(it) {
+    const books = carried(it), own = PILE.pileOf(items, it)[0];
+    return items.filter((b) => b.type === 'book' && b.flat && !b.on && b !== own && canStack(books, b))
+      .sort((a, b) => (Math.abs(a.shelf - it.shelf) - Math.abs(b.shelf - it.shelf)) || (Math.abs(a.x - it.x) - Math.abs(b.x - it.x)))[0];
+  }
+
   function trimVines() {
     if (AGE.grownDays(ivy, Date.now()) === 0) return;
     ivy = { grown: 0, since: Date.now() };
@@ -546,10 +609,14 @@
     const it = byId(id);
     if (!it) return;
     const snapshot = JSON.parse(JSON.stringify(it));
-    commit(() => { items = items.filter((x) => x.id !== id); });
+    const before = JSON.stringify(items);
+    commit(() => { if (it.type === 'book') PILE.detach(items, it); items = items.filter((x) => x.id !== id); resolveShelf(snapshot.shelf); });
+    const stamp = updatedAt;
     announce(`${labelOf(snapshot)} removed.`);
     toast(`Removed “${labelOf(snapshot)}”.`, 'Undo', () => {
       commit(() => {
+        if (updatedAt === stamp) { items = JSON.parse(before); return; } // nothing else changed: put everything back as it was
+        delete snapshot.on; delete snapshot.lvl;
         items.push(snapshot);
         if (!fits(snapshot.shelf)) {
           const sp = findSpotAnywhere(dims(snapshot).w, snapshot.shelf);
@@ -637,6 +704,9 @@
     if (it.type === 'book') {
       if (AGE.dustLevel(it.touched, Date.now())) entries.push({ label: 'Wipe off the dust', run: () => touchBook(id) });
       entries.push({ label: it.flat ? 'Stand up' : 'Lay flat', run: () => toggleFlat(id) });
+      const near = nearestPile(it);
+      if (near) entries.push({ label: `Stack on “${near.title.replace(/\u00AD/g, '').slice(0, 22)}”`, run: () => stackOn(id, near.id) });
+      if (it.on) entries.push({ label: 'Take off the pile', run: () => takeOff(id) });
     }
     entries.push({ label: 'Edit…', run: () => openItemDialog(it) });
     entries.push('-');
@@ -700,7 +770,8 @@
     drag.started = true;
     clearTimeout(drag.timer);
     drag.el.classList.remove('lifted');
-    drag.el.classList.add('dragging');
+    drag.els = carried(byId(drag.id)).map((b) => elFor(b.id));
+    drag.els.forEach((x) => x.classList.add('dragging'));
     drag.el.closest('.shelf').classList.add('drag-host');
     closeMenu(false);
     autoScroll();
@@ -708,21 +779,39 @@
 
   function updateDrag() {
     const dx = drag.cx - drag.sx, dy = drag.cy + window.scrollY - drag.sy;
-    drag.el.style.setProperty('--dx', dx + 'px');
-    drag.el.style.setProperty('--dy', dy + 'px');
+    drag.els.forEach((x) => { x.style.setProperty('--dx', dx + 'px'); x.style.setProperty('--dy', dy + 'px'); });
     const r = drag.el.getBoundingClientRect();
     const st = stage.getBoundingClientRect();
     const u = st.width / 100;
     // scale(1.06) grows from the bottom centre; undo that for the drop position
     const it = byId(drag.id);
-    const w = dims(it).w;
+    const w = it.on ? dims(it).w : footW(it);
     const centerX = (r.left + r.right) / 2;
     const xUnits = (centerX - st.left) / u - w / 2;
     const yUnits = (r.bottom - st.top) / u;
     let best = 0;
     SHELVES.forEach((y, i) => { if (Math.abs(y - yUnits) < Math.abs(SHELVES[best] - yUnits)) best = i; });
     drag.target = { shelf: best, x: Math.max(0, Math.min(100 - w, xUnits)) };
-    boardsEl.querySelectorAll('.board').forEach((b) => b.classList.toggle('is-target', +b.dataset.shelf === best));
+    // A flat book held over another flat book or pile goes on top of it.
+    const own = it.on ? PILE.pileOf(items, it) : null;
+    const books = carried(it);
+    const cx = (centerX - st.left) / u;
+    const on = it.flat && items.find((b) => {
+      if (b.type !== 'book' || !b.flat || b.on || books.includes(b)) return false;
+      const y = SHELVES[b.shelf], h = pileH(PILE.pileOf(items, b));
+      return cx > b.x && cx < b.x + footW(b) && yUnits < y + 3 && yUnits > y - Math.min(h + 6, 25) && canStack(books, b);
+    });
+    if (on) {
+      drag.target = { stack: on.id };
+      if (own && own[0] === on) { // inside its own pile: the height decides the new position
+        let h = SHELVES[on.shelf], at = 0;
+        own.filter((b) => b !== it).forEach((b) => { if (yUnits < h - dims(b).h / 2) at++; h -= dims(b).h; });
+        drag.target.at = at;
+      }
+    }
+    const lit = on ? PILE.pileOf(items, on).filter((b) => b !== it).map((b) => b.id) : [];
+    shelvesEl.querySelectorAll('.book.flat').forEach((x) => x.classList.toggle('stack-target', lit.includes(x.dataset.id)));
+    boardsEl.querySelectorAll('.board').forEach((b) => b.classList.toggle('is-target', !on && +b.dataset.shelf === best));
   }
 
   function autoScroll() {
@@ -738,9 +827,12 @@
   function endVisuals() {
     if (!drag) return;
     clearTimeout(drag.timer);
-    drag.el.classList.remove('dragging', 'lifted');
-    drag.el.style.removeProperty('--dx');
-    drag.el.style.removeProperty('--dy');
+    (drag.els || [drag.el]).forEach((x) => {
+      x.classList.remove('dragging', 'lifted');
+      x.style.removeProperty('--dx');
+      x.style.removeProperty('--dy');
+    });
+    shelvesEl.querySelectorAll('.stack-target').forEach((x) => x.classList.remove('stack-target'));
     const host = drag.el.closest('.shelf');
     if (host) host.classList.remove('drag-host');
     boardsEl.querySelectorAll('.is-target').forEach((b) => b.classList.remove('is-target'));
@@ -756,7 +848,8 @@
     if (g.started) {
       suppressClick = true;
       setTimeout(() => { suppressClick = false; }, 400);
-      if (g.target) moveTo(g.id, g.target.shelf, g.target.x);
+      if (g.target && g.target.stack) stackOn(g.id, g.target.stack, g.target.at);
+      else if (g.target) moveTo(g.id, g.target.shelf, g.target.x);
     } else if (g.type === 'touch' && g.held) {
       // long-press without moving: open the options menu
       suppressClick = true;
@@ -1025,6 +1118,7 @@
       if (editing) {
         const it = byId(editing.id);
         const oldShelf = it.shelf;
+        if (kind === 'book' && (!draft.flat || (wanted != null && wanted !== oldShelf))) PILE.detach(items, it);
         Object.keys(draft).forEach((k) => { if (draft[k] === undefined) delete it[k]; else it[k] = draft[k]; });
         savedId = it.id;
         const target = wanted == null ? oldShelf : wanted;
@@ -1034,6 +1128,7 @@
           it.shelf = target; it.x = x;
           resolveShelf(oldShelf);
         }
+        if (kind === 'book' && it.flat && pileH(PILE.pileOf(items, it)) > BAND) { formError.textContent = 'With that title the pile gets too high. Take the book off the pile first.'; return false; }
         if (!fits(it.shelf)) { formError.textContent = 'That no longer fits on its shelf. Pick another shelf.'; return false; }
         resolveShelf(it.shelf);
       } else {
